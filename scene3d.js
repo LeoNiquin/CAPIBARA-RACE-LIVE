@@ -102,71 +102,46 @@ export function createRaceScene(host) {
   }
   function makeCapy(r) {
     const root = new THREE.Group(); scene.add(root);
-    const fur = mat(r.color,.96), furLight=mat(0xc18b5e,.98), muzzleMat=mat(0xd6a477,.88);
-    const earMat=mat(0x68462e,.9), innerEar=mat(0xb97859,.92), black=mat(0x17100c,.28);
-    const cream=mat(0xf0d7a2,.72), pawMat=mat(0x493326,.95);
-    // Cuerpo bajo, ancho y alargado: silueta característica del capibara.
-    const body=sphere(root,'body',r.color,[-.02,.72,0],[.98,.61,.53],fur);
-    sphere(root,'rump',r.color,[-.48,.72,0],[.53,.57,.52],fur);
-    sphere(root,'shoulder',r.color,[.42,.78,0],[.48,.57,.49],fur);
-    sphere(root,'belly',0x9a6846,[.03,.39,0],[.68,.22,.39],mat(0x9a6846,.98));
-    // Cabeza ancha, hocico cuadrado y nariz oscura.
-    sphere(root,'head',r.color,[.69,1.02,0],[.48,.53,.43],fur);
-    sphere(root,'cheek-left',0xb77e53,[.84,.79,-.29],[.28,.24,.16],furLight);
-    sphere(root,'cheek-right',0xb77e53,[.84,.79,.29],[.28,.24,.16],furLight);
-    sphere(root,'snout',0xd6a477,[1.04,.76,0],[.38,.27,.34],muzzleMat);
-    sphere(root,'nose-bridge',r.color,[1.03,.96,0],[.27,.25,.26],fur);
-    sphere(root,'nose',0x24180f,[1.365,.84,0],[.105,.105,.18],black);
-    // Fosas nasales y brillo húmedo de la nariz.
+    const fur = mat(r.color,.94), muzzleMat=mat(0xc99568,.9);
+    const earMat=mat(0x69452d,.9), innerEar=mat(0xa96e50,.92), black=mat(0x17100c,.25);
+    const pawMat=mat(0x493326,.95);
+    // Silueta lisa, baja y alargada: sin mechones ni bultos que parezcan lana.
+    const body=sphere(root,'body',r.color,[-.04,.68,0],[1.08,.53,.57],fur);
+    sphere(root,'back',r.color,[-.12,.91,0],[.83,.34,.49],fur);
+    sphere(root,'shoulder',r.color,[.48,.72,0],[.39,.47,.46],fur);
+    // Cuello corto y cabeza compacta, integrada al cuerpo.
+    sphere(root,'neck',r.color,[.57,.83,0],[.36,.43,.39],fur);
+    sphere(root,'head',r.color,[.76,.91,0],[.39,.43,.38],fur);
+    // Hocico ancho, romo y ligeramente cuadrado, rasgo reconocible del capibara.
+    sphere(root,'snout',0xc99568,[1.04,.68,0],[.34,.235,.31],muzzleMat);
+    sphere(root,'nose',0x21170f,[1.345,.735,0],[.085,.09,.145],black);
     for(const side of [-1,1]){
-      sphere(root,'nostril',0x090806,[1.432,.865,side*.075],[.018,.027,.027],black);
-      sphere(root,'eye',0x120d09,[.82,1.17,side*.365],[.067,.078,.048],black);
-      sphere(root,'eye-glint',0xffedcf,[.84,1.202,side*.405],[.019,.022,.012],mat(0xffedcf,.22));
-      sphere(root,'ear',0x68462e,[.43,1.43,side*.285],[.16,.19,.14],earMat);
-      sphere(root,'ear-inner',0xb97859,[.47,1.45,side*.392],[.085,.105,.035],innerEar);
-      // Bigotes discretos a ambos lados del hocico.
-      for(let i=0;i<2;i++){
-        const whisker=new THREE.Mesh(new THREE.CylinderGeometry(.006,.009,.28,5),mat(0x3d3025));
-        whisker.position.set(1.03,.72-i*.055,side*(.37+i*.025));
-        whisker.rotation.x=side*(.72+i*.22);whisker.rotation.z=.25-i*.42;
-        root.add(whisker);
-      }
+      sphere(root,'nostril',0x090806,[1.405,.76,side*.062],[.014,.021,.022],black);
+      sphere(root,'eye',0x120d09,[.82,1.055,side*.333],[.052,.06,.035],black);
+      sphere(root,'eye-glint',0xffedcf,[.835,1.08,side*.36],[.014,.016,.009],mat(0xffedcf,.2));
+      // Orejas pequeñas y redondeadas, colocadas a los lados de la cabeza.
+      sphere(root,'ear',0x69452d,[.56,1.245,side*.285],[.105,.12,.095],earMat);
+      sphere(root,'ear-inner',0xa96e50,[.575,1.255,side*.36],[.052,.065,.025],innerEar);
     }
-    // Dos incisivos pequeños, visibles bajo el hocico.
-    for(const side of [-1,1]){
-      const tooth=new THREE.Mesh(new THREE.BoxGeometry(.075,.105,.065),cream);
-      tooth.position.set(1.22,.535,side*.047);tooth.rotation.z=-.12;root.add(tooth);
-    }
-    // Mechones suaves sobre el lomo para dar textura sin cargar el móvil.
-    for(let i=0;i<11;i++){
-      const x=-.72+i*.135;
-      const tuft=sphere(root,'fur-tuft',0xb27a50,[x,1.255-Math.abs(x)*.12,Math.sin(i*2.1)*.055],[.12,.075,.095],i%3===0?furLight:fur);
-      tuft.rotation.z=-.12;
-    }
-    // Patas cortas y robustas con pequeñas pezuñas y dedos.
+    // Cuatro patas cortas, gruesas y separadas del vientre.
     const legs=[];
-    for(const x of [-.59,.48]) for(const z of [-.32,.32]){
+    for(const x of [-.62,.57]) for(const z of [-.36,.36]){
       const leg=new THREE.Group();leg.position.set(x,.48,z);root.add(leg);
-      const upper=new THREE.Mesh(new THREE.CylinderGeometry(.13,.115,.34,12),fur);
-      upper.position.y=-.11;upper.castShadow=true;leg.add(upper);
-      const ankle=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.13,10),pawMat);
-      ankle.position.y=-.31;ankle.castShadow=true;leg.add(ankle);
-      const paw=sphere(leg,'paw',0x493326,[.045,-.37,0],[.17,.085,.145],pawMat);
-      for(let toe=-1;toe<=1;toe++){
-        sphere(leg,'toe',0x6b4934,[.16,-.39,toe*.075],[.065,.045,.035],pawMat);
-      }
+      const upper=new THREE.Mesh(new THREE.CylinderGeometry(.125,.115,.29,12),fur);
+      upper.position.y=-.09;upper.castShadow=true;leg.add(upper);
+      const paw=sphere(leg,'paw',0x493326,[.025,-.245,0],[.15,.075,.13],pawMat);
       legs.push(leg);
     }
-    // Flor rosada: distintivo visual de las capibaras femeninas del juego.
+    // La flor distingue a las capibaras femeninas sin alterar su anatomía.
     if(r.gender==='female'){
       const petalMat=mat(0xff79b8,.58),centerMat=mat(0xffd65c,.5);
-      const flower=new THREE.Group();flower.position.set(.38,1.58,-.12);root.add(flower);
+      const flower=new THREE.Group();flower.position.set(.48,1.37,-.12);root.add(flower);
       for(let i=0;i<5;i++){
         const a=i*Math.PI*2/5;
-        const petal=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),petalMat);
-        petal.position.set(Math.cos(a)*.105,Math.sin(a)*.105,0);petal.scale.set(1,.82,.48);flower.add(petal);
+        const petal=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),petalMat);
+        petal.position.set(Math.cos(a)*.085,Math.sin(a)*.085,0);petal.scale.set(1,.82,.48);flower.add(petal);
       }
-      const center=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),centerMat);
+      const center=new THREE.Mesh(new THREE.SphereGeometry(.06,12,10),centerMat);
       center.position.z=.035;flower.add(center);
     }
     const nameTag=makeNameTag(r.name);root.add(nameTag);
@@ -196,6 +171,6 @@ export function createRaceScene(host) {
   function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   const observer = new ResizeObserver(resize); observer.observe(host); resize();
   const clock = new THREE.Clock();
-  function render(){const t=clock.getElapsedTime();for(const [id,obj] of racers){obj.body.position.y=.72+Math.sin(t*9+obj.phase)*.035;obj.body.rotation.z=Math.sin(t*4+obj.phase)*.025;obj.legs.forEach((leg,i)=>{leg.rotation.z=Math.sin(t*13+obj.phase+(i%2)*Math.PI)*.48;});}renderer.render(scene,camera);}
+  function render(){const t=clock.getElapsedTime();for(const [id,obj] of racers){obj.body.position.y=.68+Math.sin(t*9+obj.phase)*.025;obj.body.rotation.z=Math.sin(t*4+obj.phase)*.025;obj.legs.forEach((leg,i)=>{leg.rotation.z=Math.sin(t*13+obj.phase+(i%2)*Math.PI)*.48;});}renderer.render(scene,camera);}
   return { sync, render, dispose(){observer.disconnect();renderer.dispose();host.replaceChildren();} };
 }
