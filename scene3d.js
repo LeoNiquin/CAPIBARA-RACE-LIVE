@@ -100,11 +100,11 @@ export function createRaceScene(host) {
         obj.root.remove(obj.nameTag); obj.nameTag.material.map.dispose(); obj.nameTag.material.dispose();
         obj.nameTag=makeNameTag(r.name); obj.root.add(obj.nameTag);
       }
-      const laneGap= Math.min(1.9, 11.5/Math.max(3,list.length));
+      const laneGap= Math.max(.105, Math.min(1.9, 11.5/Math.max(3,list.length)));
       const z=(list.indexOf(r)-(list.length-1)/2)*laneGap-1;
       const x=startX+(finishX-startX)*r.progress/100;
       obj.root.position.set(x,0,z); obj.root.rotation.y=0;
-      obj.root.scale.setScalar(list.length>6?.78:1);
+      obj.root.scale.setScalar(list.length>40?.18:list.length>20?.25:list.length>10?.42:list.length>6?.65:.9);
       obj.boostGlow.position.set(-.2,1.6,0); obj.root.add(obj.boostGlow);
       obj.boostGlow.intensity=r.boost>0?2.5:0;
       obj.root.traverse(m=>{if(m.isMesh&&m.material&&m.material.emissive){m.material.emissive.setHex(r.id===selectedId?0x10200a:0x000000);}});
