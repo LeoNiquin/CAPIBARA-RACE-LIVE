@@ -45,6 +45,11 @@ async function connectTikTok(){
   console.log('TikTok desconectado',code||'',reason||'');
   scheduleReconnect(current,reason||code||'conexión perdida');
  });
+ current.on(WebcastEvent.MEMBER,event=>{
+  const name=username(event);
+  broadcast({type:'member',username:name||'Nuevo espectador'});
+  console.log('ENTRÓ AL LIVE',name||'Nuevo espectador');
+ });
  current.on(WebcastEvent.LIKE,event=>{
   const name=username(event);if(!name)return;
   const count=Math.max(1,Math.min(10000,Math.floor(Number(event.likeCount??event.count??1)||1)));
