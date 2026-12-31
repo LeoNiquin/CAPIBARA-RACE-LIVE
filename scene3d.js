@@ -87,7 +87,8 @@ export function createRaceScene(host) {
       const limb=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.46,10),dark);
       limb.position.y=-.18; limb.castShadow=true; leg.add(limb); legs.push(leg);
     }
-    const nameTag=makeNameTag(r.name); root.add(nameTag);\n    const shadow=new THREE.Mesh(new THREE.CircleGeometry(.85,24),new THREE.MeshBasicMaterial({color:0x061009,transparent:true,opacity:.32}));
+    const nameTag=makeNameTag(r.name); root.add(nameTag);
+    const shadow=new THREE.Mesh(new THREE.CircleGeometry(.85,24),new THREE.MeshBasicMaterial({color:0x061009,transparent:true,opacity:.32}));
     shadow.rotation.x=-Math.PI/2; shadow.position.y=-.16; root.add(shadow);
     return {root,body,legs,nameTag,phase:r.phase||0,boostGlow:new THREE.PointLight(0xcaff68,0,4)};
   }
