@@ -22,7 +22,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10151d;col
   display:flex;align-items:center;justify-content:center;
   pointer-events:none;filter:drop-shadow(0 9px 12px rgba(0,0,0,.55));
 }
-#doll-overlay svg{display:block;width:100%;height:100%;overflow:visible}
+#doll-overlay svg{display:block;width:100%;height:100%;overflow:visible}#doll-overlay small{position:absolute;bottom:0;left:0;right:0;text-align:center;font:7px/1.2 Arial,sans-serif;color:#fff;text-shadow:0 1px 3px #000;opacity:.8}
 @media(max-width:700px){
   #doll-overlay{top:18vh;width:min(39vw,165px);height:24vh}
 }
