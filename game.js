@@ -5,8 +5,18 @@ import { createRaceScene } from './scene3d.js';
   const colors=['#d99a61','#b9a078','#e0b77a','#a97850','#c68c64','#d7c18f','#8f765c','#e2a46f','#bd8054','#d0a36d'];
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   function sound(kind){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();const notes=kind==='capybara'?[392,523,784,1046]:kind==='rose'?[880,1175]:kind==='win'?[523,659,784,1046]:kind==='start'?[440,554,659]:[740,980],now=audio.currentTime;notes.forEach((hz,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.type=kind==='capybara'?'triangle':'sine';o.frequency.setValueAtTime(hz,now+i*.085);g.gain.setValueAtTime(.0001,now+i*.085);g.gain.exponentialRampToValueAtTime(kind==='win'?.13:.065,now+i*.085+.018);g.gain.exponentialRampToValueAtTime(.0001,now+i*.085+.2);o.connect(g);g.connect(audio.destination);o.start(now+i*.085);o.stop(now+i*.085+.21);});}catch{}}
+  function detectGender(name){
+    const clean=(name||'').replace(/^@/,'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+    const parts=clean.split(/[^a-z]+/).filter(Boolean);
+    const femaleNames=new Set(['ana','maria','maría','sofia','sofia','lucia','luisa','carmen','rosa','paola','camila','valeria','daniela','gabriela','fernanda','andrea','diana','karla','carla','laura','elena','isabel','julia','julieta','marta','monica','veronica','patricia','claudia','brenda','milagros','ximena','jimena','alicia','natalia','adriana','mariana','alejandra','estefania','flor','fatima','dayana','yessica','jessica','lesly','luz','miriam','noelia','abigail','kiara','thalia','tatiana','angela','angelica','vanessa','melissa','emily','emilia','ariana','alondra','abril','estrella','cristina','silvia','sandra','nancy','reyna','reina','erika','doris','elizabeth','mabel','mayra','brigitte','yuliana','yohana','milena']);
+    if(parts.some(p=>femaleNames.has(p)))return 'female';
+    const last=parts[parts.length-1]||'';
+    const maleExceptions=new Set(['joshua','luca','nikita','sasha','elisha','noa','isma','bautista']);
+    if(last.length>=3&&last.endsWith('a')&&!maleExceptions.has(last))return 'female';
+    return 'male';
+  }
   function find(name){name=(name||'').trim().replace(/^@/,'').slice(0,18);if(!name)return null;return racers.find(x=>x.name.toLowerCase()==='@'+name.toLowerCase())||null}
-  function findOrAdd(name){name=(name||'').trim().replace(/^@/,'').slice(0,18);if(!name)return null;let r=find(name);if(!r){r={id:nextId++,name:'@'+name,progress:0,boost:0,likes:0,gifts:0,roses:0,color:colors[(nextId-2)%colors.length],finished:false,phase:Math.random()*6.28};racers.push(r);}selected=r;return r;}
+  function findOrAdd(name){name=(name||'').trim().replace(/^@/,'').slice(0,18);if(!name)return null;let r=find(name);if(!r){r={id:nextId++,name:'@'+name,progress:0,boost:0,likes:0,gifts:0,roses:0,color:colors[(nextId-2)%colors.length],gender:detectGender(name),finished:false,phase:Math.random()*6.28};racers.push(r);}selected=r;return r;}
   function add(name){if(!registering&&!running&&!counting)return;const r=findOrAdd(name);if(r)update()}
   function update(){
     $('runnerCount').textContent=racers.length+' CORREDOR'+(racers.length===1?'':'ES');
