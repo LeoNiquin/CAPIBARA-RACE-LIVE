@@ -4,7 +4,42 @@ import { createRaceScene } from './scene3d.js?v=squid-doll-1';
   let racers=[],running=false,finished=false,counting=false,registering=false,countdownTimer=null,registrationTimer=null,last=0,elapsed=0,raf=0,selected=null,nextId=1,audio=null,registrationEnds=0,signalGreen=true,signalChangeAt=0,signalCycle=0,timeLeft=60;
   const colors=['#d99a61','#b9a078','#e0b77a','#a97850','#c68c64','#d7c18f','#8f765c','#e2a46f','#bd8054','#d0a36d'];
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-  function sound(kind){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();const notes=kind==='eliminated'?[660,440,294,165]:kind==='capybara'?[392,523,784,1046]:kind==='rose'?[880,1175]:kind==='win'?[523,659,784,1046]:kind==='start'?[440,554,659]:[740,980],now=audio.currentTime;notes.forEach((hz,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.type=(kind==='capybara'||kind==='eliminated')?'triangle':'sine';o.frequency.setValueAtTime(hz,now+i*.085);g.gain.setValueAtTime(.0001,now+i*.085);g.gain.exponentialRampToValueAtTime(kind==='win'?.13:kind==='eliminated'?.09:.065,now+i*.085+.018);g.gain.exponentialRampToValueAtTime(.0001,now+i*.085+.2);o.connect(g);g.connect(audio.destination);o.start(now+i*.085);o.stop(now+i*.085+.21);});}catch{}}
+  function sound(kind){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();
+      const now=audio.currentTime;
+      const patterns={
+        eliminated:{notes:[220,165,110,55],type:'sawtooth',gain:.13,step:.12,duration:.55},
+        capybara:{notes:[330,440,660,880,1175],type:'triangle',gain:.09,step:.065,duration:.22},
+        rose:{notes:[659,880,1175],type:'sine',gain:.075,step:.075,duration:.24},
+        win:{notes:[523,659,784,1046,1318],type:'triangle',gain:.13,step:.12,duration:.42},
+        start:{notes:[392,523,659,784],type:'square',gain:.075,step:.11,duration:.3},
+        like:{notes:[740,980],type:'sine',gain:.035,step:.045,duration:.1},
+        countdown:{notes:[440],type:'square',gain:.075,step:0,duration:.16},
+        green:{notes:[523,784,1046],type:'sine',gain:.09,step:.085,duration:.38},
+        red:{notes:[330,247,185],type:'sawtooth',gain:.12,step:.12,duration:.48},
+        doll:{notes:[392,370,311,247],type:'triangle',gain:.085,step:.18,duration:.5}
+      };
+      const p=patterns[kind]||patterns.like;
+      p.notes.forEach((hz,i)=>{
+        const at=now+i*p.step,o=audio.createOscillator(),g=audio.createGain();
+        o.type=p.type;o.frequency.setValueAtTime(hz,at);
+        if(kind==='red')o.frequency.exponentialRampToValueAtTime(Math.max(45,hz*.72),at+.18);
+        if(kind==='doll')o.frequency.setValueAtTime(hz,at);
+        g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(p.gain,at+.018);
+        g.gain.exponentialRampToValueAtTime(.0001,at+p.duration);
+        o.connect(g);g.connect(audio.destination);o.start(at);o.stop(at+p.duration+.02);
+      });
+      if(kind==='red'||kind==='eliminated'){
+        const length=Math.floor(audio.sampleRate*.28),buffer=audio.createBuffer(1,length,audio.sampleRate),data=buffer.getChannelData(0);
+        for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+        const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),g=audio.createGain();
+        src.buffer=buffer;filter.type='lowpass';filter.frequency.value=kind==='red'?850:420;
+        g.gain.value=kind==='red'?.055:.09;src.connect(filter);filter.connect(g);g.connect(audio.destination);src.start(now);src.stop(now+.28);
+      }
+    }catch{}
+  }
 
   let crowdLoop=null,crowdGain=null,crowdCheerTimer=null,lastLikeCheerAt=0;
   function crowdCheer(level='medium'){
@@ -103,10 +138,10 @@ import { createRaceScene } from './scene3d.js?v=squid-doll-1';
   function capybara(username){if(!running)return;const r=username?find(username):selected;if(!r||r.eliminated)return;if(!signalGreen){eliminate(r);return}r.gifts++;r.boost=Math.min(12,r.boost+8);sound('capybara');crowdCheer('big');showToast('🐹 TURBO PARA '+r.name+' ¡ACELERA!',true);speakAction('¡Regalo de capibara! '+r.name+' activa el turbo y acelera.');update()}
   function checkWinner(r){if(r.progress>=100&&!r.finished&&!r.eliminated){r.finished=true;sound('win');crowdCheer('big');showToast('🏁 ¡'+r.name+' LLEGÓ A LA META Y ESTÁ SALVADO!',true);speak('¡'+r.name+' llegó a la meta y está a salvo! La carrera continúa.');update();if(racers.every(x=>x.finished||x.eliminated)){running=false;finished=true;$('raceStatus').textContent='🏁 TODOS RESUELTOS';$('raceHint').textContent='Los que llegaron a la meta están salvados.';update()}}}
   function openRegistration(){if(registering||counting||running)return;if(finished){racers=[];selected=null;nextId=1;elapsed=0;timeLeft=60;finished=false;$('raceClock').textContent='00:00'}registering=true;registrationEnds=Date.now()+30000;$('raceStatus').textContent='INSCRIPCIONES ABIERTAS';showToast('📣 ¡INSCRIPCIONES ABIERTAS! ENTRA A LA CARRERA',true);speak('¡Inscripciones abiertas! Tienen treinta segundos para entrar. Escribe tu nombre o envía un like para que aparezca tu capibara. Atención: los likes no la hacen avanzar. Para avanzar durante la carrera, envía rosas o cualquier regalo. ¡Participa!');sound('start');crowdCheer('medium');update();clearInterval(registrationTimer);registrationTimer=setInterval(()=>{const left=Math.max(0,Math.ceil((registrationEnds-Date.now())/1000));$('raceHint').textContent='Inscripciones: '+left+' segundos';if(left<=0){clearInterval(registrationTimer);registrationTimer=null;registering=false;beginCountdown()}},200); }
-  function beginCountdown(){if(!racers.length){$('raceStatus').textContent='SIN CORREDORES';$('raceHint').textContent='Reinicia para abrir otra inscripción';update();return}if(running||counting||finished)return;counting=true;let n=3;const overlay=$('countdown');overlay.hidden=false;overlay.textContent=String(n);$('raceStatus').textContent='PREPÁRATE';$('raceHint').textContent='La carrera comienza en…';speak('La carrera comienza en tres. Recuerda: envía likes para avanzar. Si dejas de enviar likes, tu capibara se detiene.');sound('start');crowdCheer('medium');update();countdownTimer=setInterval(()=>{n--;if(n>0){overlay.textContent=String(n);speak(String(n));sound('like')}else if(n===0){overlay.textContent='¡YA!';crowdCheer('big');showToast('🏁 ¡COMIENZA LA CARRERA! TIENEN 60 SEGUNDOS',true);speak('¡Ya! ¡Comienza la carrera! Tienen un minuto para llegar a la meta. ¡Envía likes para avanzar! Si dejas de enviar likes, tu capibara se detiene.');sound('start')}else{clearInterval(countdownTimer);countdownTimer=null;overlay.hidden=true;counting=false;startNow()}},1000)}
+  function beginCountdown(){if(!racers.length){$('raceStatus').textContent='SIN CORREDORES';$('raceHint').textContent='Reinicia para abrir otra inscripción';update();return}if(running||counting||finished)return;counting=true;let n=3;const overlay=$('countdown');overlay.hidden=false;overlay.textContent=String(n);$('raceStatus').textContent='PREPÁRATE';$('raceHint').textContent='La carrera comienza en…';speak('La carrera comienza en tres. Recuerda: envía likes para avanzar. Si dejas de enviar likes, tu capibara se detiene.');sound('start');crowdCheer('medium');update();countdownTimer=setInterval(()=>{n--;if(n>0){overlay.textContent=String(n);speak(String(n));sound('countdown')}else if(n===0){overlay.textContent='¡YA!';sound('start');crowdCheer('big');showToast('🏁 ¡COMIENZA LA CARRERA! TIENEN 60 SEGUNDOS',true);speak('¡Ya! ¡Comienza la carrera! Tienen un minuto para llegar a la meta. ¡Envía likes para avanzar! Si dejas de enviar likes, tu capibara se detiene.');sound('start')}else{clearInterval(countdownTimer);countdownTimer=null;overlay.hidden=true;counting=false;startNow()}},1000)}
   function paintSignal(){const banner=$('signalBanner'),label=$('signalText');if(!banner||!label)return;banner.dataset.signal=signalGreen?'green':'red';label.textContent=signalGreen?'🟢 LUZ VERDE · ¡AVANCEN!':'🔴 LUZ ROJA · ¡QUIETOS!'}
-  function startNow(){timeLeft=60;$('raceClock').textContent='01:00';running=true;signalGreen=true;signalCycle=0;signalChangeAt=Date.now()+10000;paintSignal();startCrowdAmbience();last=0;update();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
-  function tick(t){if(!running)return;if(!last)last=t;const dt=Math.min((t-last)/1000,.05);last=t;timeLeft=Math.max(0,timeLeft-dt);$('raceClock').textContent=fmt(timeLeft);if(timeLeft<=0){finishByTime();return}if(Date.now()>=signalChangeAt){signalGreen=!signalGreen;if(signalGreen){signalCycle++;const greenSeconds=Math.max(3,10-signalCycle*1.5);signalChangeAt=Date.now()+greenSeconds*1000;}else{const redSeconds=Math.max(1,3-signalCycle*.35);signalChangeAt=Date.now()+redSeconds*1000;}paintSignal();if(!signalGreen){showToast('🔴 ¡LUZ ROJA! ¡NO SE MUEVAN!',true);speak('¡Luz roja! Todos quietos.');}else{showToast('🟢 ¡LUZ VERDE! ¡AVANCEN!',true);speak('¡Luz verde! Pueden avanzar.');crowdCheer('medium');}}if(!signalGreen){scene.sync(racers,selected?.id);scene.render(signalGreen);raf=requestAnimationFrame(tick);return}renderBoard();scene.sync(racers,selected?.id);scene.render(signalGreen);raf=requestAnimationFrame(tick)}
+  function startNow(){timeLeft=60;$('raceClock').textContent='01:00';running=true;signalGreen=true;signalCycle=0;signalChangeAt=Date.now()+10000;paintSignal();sound('green');startCrowdAmbience();last=0;update();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+  function tick(t){if(!running)return;if(!last)last=t;const dt=Math.min((t-last)/1000,.05);last=t;timeLeft=Math.max(0,timeLeft-dt);$('raceClock').textContent=fmt(timeLeft);if(timeLeft<=0){finishByTime();return}if(Date.now()>=signalChangeAt){signalGreen=!signalGreen;if(signalGreen){signalCycle++;const greenSeconds=Math.max(3,10-signalCycle*1.5);signalChangeAt=Date.now()+greenSeconds*1000;}else{const redSeconds=Math.max(1,3-signalCycle*.35);signalChangeAt=Date.now()+redSeconds*1000;}paintSignal();if(!signalGreen){sound('red');sound('doll');showToast('🔴 ¡LUZ ROJA! ¡NO SE MUEVAN!',true);speak('¡Luz roja! Todos quietos.');}else{sound('green');showToast('🟢 ¡LUZ VERDE! ¡AVANCEN!',true);speak('¡Luz verde! Pueden avanzar.');crowdCheer('medium');}}if(!signalGreen){scene.sync(racers,selected?.id);scene.render(signalGreen);raf=requestAnimationFrame(tick);return}renderBoard();scene.sync(racers,selected?.id);scene.render(signalGreen);raf=requestAnimationFrame(tick)}
   function finishByTime(){
     if(!running)return;running=false;finished=true;timeLeft=0;$('raceClock').textContent='00:00';
     const doomed=racers.filter(r=>!r.finished&&!r.eliminated);
