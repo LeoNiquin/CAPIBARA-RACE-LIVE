@@ -1,45 +1,18 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#10251d">
-  <title>CAPIBARA RACE LIVE</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <main class="stage">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark">🐹</span><div><strong>CAPIBARA <i>RACE</i></strong><small>LIVE ARENA · TEMPORADA 01</small></div></div>
-      <div class="live"><span></span> <b id="liveStatus">TIKTOK DESCONECTADO</b></div>
-    </header>
-    <section class="hero">
-      <div class="eyebrow">EL JUEGO HA COMENZADO</div>
-      <h1>¿QUIÉN LLEGA<br><em>PRIMERO?</em></h1>
-      <p>Avanza con luz verde. ¡Detente cuando la muñeca mire!</p>
-    </section>
-    <section class="race-panel">
-      <div class="race-head"><div><span class="eyebrow">PISTA PRINCIPAL</span><h2>LUZ ROJA · LUZ VERDE <span>100 METROS</span></h2></div><div class="race-status" id="raceStatus">ESPERANDO CORREDORES</div></div>
-      <div class="signal-banner" id="signalBanner" data-signal="green"><span class="signal-light"></span><strong id="signalText">🟢 LUZ VERDE</strong><small>🧍‍♀️ LA MUÑECA VIGILA</small></div>
-      <div id="countdown" class="countdown" hidden aria-live="assertive"></div>
-      <div id="race3d" role="img" aria-label="Pista 3D de carreras de capibaras"></div>
-      <div class="crowd-strip" aria-label="Público animando"><span class="crowd-label">📣 PÚBLICO EN VIVO</span><span class="crowd-fans">🙌 👏 🙌 👏 🥳 👏 🙌</span><strong>¡VAMOS, VAMOS!</strong></div>
-      <div class="live-cta" id="livePrompt"><span class="cta-pulse"></span><strong>¡ELIGE TU CAPIBARA!</strong><small>LIKE para entrar y avanzar · REGALOS activan turbo con luz verde</small></div>
-      <div class="activity-toast" id="activityToast" aria-live="polite"></div>
-      <div class="finish-line"><span>🏁</span> META <span>🏁</span></div>
-      <div class="race-foot"><span id="runnerCount">0 CORREDORES</span><span id="raceHint">Agrega participantes para comenzar</span><span id="raceClock">00:00</span></div>
-    </section>
-    <section class="lower">
-      <div class="leaderboard"><div class="section-head"><h3>🏆 CLASIFICACIÓN</h3><span>EN VIVO</span></div><div id="leaderboardRows" class="leaderboard-rows"><div class="empty">Todavía no hay corredores en pista.</div></div></div>
-      <aside class="control-panel"><div class="section-head"><h3>🎮 PANEL DE CONTROL</h3><span>LOCAL</span></div>
-        <label for="racerName">Nombre del espectador</label><div class="add-row"><input id="racerName" maxlength="18" placeholder="Ej. capifan23"><button id="addBtn">+ AÑADIR</button></div>
-        <div class="event-buttons"><button id="likeBtn" class="like" disabled>♥ LIKE · +1</button><button id="roseBtn" class="gift" disabled>🌹 ROSA · AVANZA</button><button id="capybaraBtn" class="gift" disabled>🐹 CAPIBARA · TURBO</button></div>
-        <div class="control-actions"><button id="startBtn" class="start" disabled>▶ INICIAR CARRERA</button><button id="resetBtn" class="reset">REINICIAR</button></div>
-        <p class="note">Los eventos reales llegan desde el puente TikTok LIVE ejecutado en esta computadora. Los controles manuales siguen disponibles para pruebas.</p>
-      </aside>
-    </section>
-    <footer>CAPIBARA RACE LIVE <span>·</span> HECHO PARA TU LIVE</footer>
-  </main>
-  <script type="module" src="game.js?v=squid-audio-1"></script>
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a27"><title>CAPIBARA RACE LIVE · TikTok</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#101a27;color:#f4f7fb;font:16px system-ui,Segoe UI,sans-serif;display:grid;place-items:center;padding:20px}.panel{width:min(760px,100%);background:#182638;border:1px solid #30465f;border-radius:20px;padding:26px;box-shadow:0 20px 70px #0006}h1{margin:0;font-size:clamp(24px,5vw,38px)}.sub{color:#9fb2c7;margin:8px 0 24px}.status{padding:15px;border-radius:12px;background:#26384b;display:flex;gap:12px;align-items:center;font-weight:700}.dot{width:12px;height:12px;border-radius:50%;background:#e5a43b}.status.on .dot{background:#36d38a;box-shadow:0 0 14px #36d38a}.status.off .dot{background:#f06464}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}.stat{background:#223449;border-radius:12px;padding:16px}.stat b{display:block;font-size:30px}.stat small{color:#9fb2c7}.events{margin-top:18px}.events h2{font-size:16px}.feed{height:220px;overflow:auto;background:#101a27;border-radius:12px;padding:12px;color:#c8d6e5;font-size:14px}.item{padding:7px 0;border-bottom:1px solid #26384b}.hint{color:#91a5ba;font-size:13px;margin-top:18px}code{color:#a7e6c7}@media(max-width:480px){.panel{padding:18px}.stats{grid-template-columns:1fr 1fr}}
+</style></head>
+<body><main class="panel"><h1>CAPIBARA RACE LIVE</h1><p class="sub">Puente de conexión con TikTok LIVE</p>
+<div id="status" class="status"><span class="dot"></span><span id="statusText">CONECTANDO AL PUENTE LOCAL…</span></div>
+<div class="stats"><div class="stat"><b id="likes">0</b><small>LIKES RECIBIDOS</small></div><div class="stat"><b id="gifts">0</b><small>REGALOS RECIBIDOS</small></div></div>
+<section class="events"><h2>ACTIVIDAD EN VIVO</h2><div id="feed" class="feed">Esperando eventos de TikTok…</div></section>
+<p class="hint">Cuenta configurada: <code>@le0niquin02</code> · Mantén abierto el programa que inicia el puente para recibir eventos.</p>
+</main><script>
+(()=>{const status=document.getElementById('status'),statusText=document.getElementById('statusText'),feed=document.getElementById('feed');let likes=0,gifts=0;
+function add(text){if(feed.textContent==='Esperando eventos de TikTok…')feed.textContent='';const row=document.createElement('div');row.className='item';row.textContent=new Date().toLocaleTimeString()+' · '+text;feed.prepend(row);while(feed.children.length>40)feed.lastChild.remove()}
+function connect(){const ws=new WebSocket('ws://127.0.0.1:21213');ws.onopen=()=>add('Panel conectado al puente local');ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{return}if(d.type==='status'){status.className='status '+(d.connected?'on':'');statusText.textContent=d.label;return}if(d.type==='like'){likes+=Number(d.count)||1;document.getElementById('likes').textContent=likes.toLocaleString();add('♥ '+d.username+' envió '+(d.count||1)+' like(s)')}if(d.type==='gift'){gifts+=Number(d.count)||1;document.getElementById('gifts').textContent=gifts.toLocaleString();add('🎁 '+d.username+' envió '+d.giftName+' ×'+(d.count||1))}};ws.onclose=()=>{status.className='status off';statusText.textContent='PUENTE LOCAL DESCONECTADO · REINTENTANDO';setTimeout(connect,2000)};ws.onerror=()=>ws.close()}connect()})();
+</script></body></html>
