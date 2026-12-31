@@ -15,9 +15,21 @@ function playTheme(){if(musicTimer)return;const c=audio();if(!c)return;musicStep
  const pad=(freq,volume,type='sine')=>{const o=c.createOscillator(),g=c.createGain(),filter=c.createBiquadFilter();o.type=type;o.frequency.value=freq;filter.type='lowpass';filter.frequency.value=950;g.gain.value=.0001;o.connect(filter);filter.connect(g);g.connect(c.destination);o.start();g.gain.setTargetAtTime(volume,c.currentTime,.9);musicNodes.push({osc:o,gain:g})};
  [130.81,196,261.63,329.63].forEach((n,i)=>pad(n,i===0?.018:.011,i===0?'triangle':'sine'));
  const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
- const melody=[523.25,587.33,659.25,587.33,493.88,440,392,440];
- const playBar=()=>{if(!state.running){stopMusic();return}const chord=chords[musicStep%chords.length];chord.forEach((n,i)=>tone(n,.95,'sine',.014,i*.035));tone(65.41,.42,'triangle',.028);tone(melody[musicStep%melody.length],.55,'triangle',.025,.18);musicStep++};
- playBar();musicTimer=setInterval(playBar,1450)}
+ // Melodía instrumental proporcionada por el usuario como música ambiental de fondo.
+ const notes=[
+  {freq:329.63,dur:.25},{freq:329.63,dur:.25},{freq:329.63,dur:.5},
+  {freq:329.63,dur:.25},{freq:329.63,dur:.25},{freq:329.63,dur:.5},
+  {freq:392,dur:.25},{freq:369.99,dur:.25},{freq:329.63,dur:.25},{freq:293.66,dur:.25},
+  {freq:329.63,dur:.75},{freq:0,dur:.25},
+  {freq:329.63,dur:.25},{freq:329.63,dur:.25},{freq:329.63,dur:.5},
+  {freq:329.63,dur:.25},{freq:329.63,dur:.25},{freq:329.63,dur:.5},
+  {freq:392,dur:.25},{freq:369.99,dur:.25},{freq:329.63,dur:.25},{freq:293.66,dur:.25},
+  {freq:246.94,dur:.75}
+ ];
+ let noteIndex=0;
+ const playNote=()=>{if(!state.running){stopMusic();return}const note=notes[noteIndex%notes.length];if(note.freq>0)tone(note.freq,note.dur*.92,'triangle',.035);noteIndex++;const delay=note.dur*1000;musicTimer=setTimeout(playNote,delay)};
+ const playBar=()=>{if(!state.running){stopMusic();return}const chord=chords[musicStep%chords.length];chord.forEach((n,i)=>tone(n,1.25,'sine',.009,i*.035));tone(65.41,.42,'triangle',.02);musicStep++};
+ playBar();const bassTimer=setInterval(()=>{if(!state.running){clearInterval(bassTimer);return}playBar()},2900);musicNodes.push({osc:{stop:()=>clearInterval(bassTimer)},gain:{gain:{cancelScheduledValues(){},setTargetAtTime(){}}}});playNote()}
 function cueStart(){const notes=[523,659,784,659,587,698,880,698];notes.forEach((n,i)=>tone(n,.22,'triangle',.055,i*.24));playTheme()}
 function cueRed(){tone(196,.42,'sawtooth',.065);tone(147,.5,'triangle',.045,.12)}
 function cueGreen(){[659,784,988].forEach((n,i)=>tone(n,.16,'sine',.045,i*.09))}
