@@ -78,13 +78,12 @@ import { createRaceScene } from './scene3d.js?v=stadium-life-3';
   function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   function like(username,count=1){
     if(finished)return;
-    if(registering||counting||running){
-      const existed=username?find(username):selected;
-      const r=username?findOrAdd(username):selected;if(!r)return;
-      if(username&&!existed){speak(r.name+' se une a la carrera desde la salida.');}
-      const amount=Math.max(1,Math.min(10000,Math.floor(Number(count)||1)));
-      r.likes+=amount;sound('like');if(Date.now()-lastLikeCheerAt>5000){crowdCheer('medium');lastLikeCheerAt=Date.now()}showToast('❤️ '+r.name+' está apoyando la carrera');update();return;
-    }
+    const existed=username?find(username):selected;
+    const r=username?findOrAdd(username):selected;if(!r)return;
+    if(username&&!existed){speak(r.name+' se une a la carrera desde la salida.');}
+    const amount=Math.max(1,Math.min(10000,Math.floor(Number(count)||1)));
+    r.likes+=amount;sound('like');if(Date.now()-lastLikeCheerAt>5000){crowdCheer('medium');lastLikeCheerAt=Date.now()}
+    showToast('❤️ '+r.name+' está apoyando la carrera');update();
   }
   function rose(username,count=1){if(!running)return;const r=username?find(username):selected;if(!r)return;const n=Math.max(1,Math.min(10000,Math.floor(Number(count)||1)));r.roses+=n;r.progress=clamp(r.progress+n*.7,0,100);sound('rose');crowdCheer('medium');showToast('🌹 ¡'+r.name+' AVANZA!');speakAction(n>1?'¡'+r.name+' envió '+n+' rosas! Su capibara avanza.':'¡Rosa recibida! '+r.name+' hace avanzar a su capibara.');update();checkWinner(r)}
   function capybara(username){if(!running)return;const r=username?find(username):selected;if(!r)return;r.gifts++;r.boost=Math.min(12,r.boost+8);sound('capybara');crowdCheer('big');showToast('🐹 TURBO PARA '+r.name+' ¡ACELERA!',true);speakAction('¡Regalo de capibara! '+r.name+' activa el turbo y acelera.');update()}
