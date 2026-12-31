@@ -1,4 +1,4 @@
-import { createRaceScene } from './scene3d.js?v=stadium-life-1';
+import { createRaceScene } from './scene3d.js?v=stadium-life-2';
 (() => {
   const host=document.getElementById('race3d'),scene=createRaceScene(host),$=id=>document.getElementById(id);
   let racers=[],running=false,finished=false,counting=false,registering=false,countdownTimer=null,registrationTimer=null,last=0,elapsed=0,raf=0,selected=null,nextId=1,audio=null,registrationEnds=0;
