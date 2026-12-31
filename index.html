@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10251d">
+  <title>CAPIBARA RACE LIVE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">🐹</span><div><strong>CAPIBARA <i>RACE</i></strong><small>LIVE ARENA · TEMPORADA 01</small></div></div>
+      <div class="live"><span></span> LIVE READY</div>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">LA CARRERA DE TU COMUNIDAD</div>
+      <h1>¿QUIÉN LLEGA<br><em>PRIMERO?</em></h1>
+      <p>Entra a la pista, apoya a tu capibara y acelera hasta la meta.</p>
+    </section>
+    <section class="race-panel">
+      <div class="race-head"><div><span class="eyebrow">PISTA PRINCIPAL</span><h2>JUNGLA SPRINT <span>01</span></h2></div><div class="race-status" id="raceStatus">ESPERANDO CORREDORES</div></div>
+      <canvas id="raceCanvas" aria-label="Pista de carreras de capibaras"></canvas>
+      <div class="finish-line"><span>🏁</span> META <span>🏁</span></div>
+      <div class="race-foot"><span id="runnerCount">0 CORREDORES</span><span id="raceHint">Agrega participantes para comenzar</span><span id="raceClock">00:00</span></div>
+    </section>
+    <section class="lower">
+      <div class="leaderboard"><div class="section-head"><h3>🏆 CLASIFICACIÓN</h3><span>EN VIVO</span></div><div id="leaderboardRows" class="leaderboard-rows"><div class="empty">Todavía no hay corredores en pista.</div></div></div>
+      <aside class="control-panel"><div class="section-head"><h3>🎮 PANEL DE PRUEBA</h3><span>LOCAL</span></div>
+        <label for="racerName">Nombre del espectador</label><div class="add-row"><input id="racerName" maxlength="18" placeholder="Ej. @capifan23"><button id="addBtn">+ AÑADIR</button></div>
+        <div class="event-buttons"><button id="likeBtn" class="like" disabled>♥ LIKE · +1</button><button id="giftBtn" class="gift" disabled>🎁 REGALO · TURBO</button></div>
+        <div class="control-actions"><button id="startBtn" class="start" disabled>▶ INICIAR CARRERA</button><button id="resetBtn" class="reset">REINICIAR</button></div>
+        <p class="note">Modo de prueba: simula likes y regalos. La conexión real con TikTok LIVE se integrará después.</p>
+      </aside>
+    </section>
+    <footer>CAPIBARA RACE LIVE <span>·</span> HECHO PARA TU LIVE</footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
