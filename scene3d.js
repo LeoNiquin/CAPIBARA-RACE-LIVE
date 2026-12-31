@@ -81,6 +81,12 @@ export function createRaceScene(host) {
       sphere(root,'ear',0x68462e,[.48,1.32,side*.27],[.16,.18,.13],dark);
       sphere(root,'ear-inner',0xd59a70,[.5,1.34,side*.365],[.08,.09,.035],inner);
     }
+    if(r.gender==='female'){
+      const petalMat=mat(0xff79b8,.58),centerMat=mat(0xffd65c,.5);
+      const flower=new THREE.Group(); flower.position.set(.43,1.48,-.08); root.add(flower);
+      for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const petal=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),petalMat);petal.position.set(Math.cos(a)*.105,Math.sin(a)*.105,0);petal.scale.set(1,.82,.48);flower.add(petal);}
+      const center=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),centerMat);center.position.z=.035;flower.add(center);
+    }
     const legs=[];
     for(const x of [-.53,.48]) for(const z of [-.29,.29]){
       const leg=new THREE.Group(); leg.position.set(x,.48,z); root.add(leg);
