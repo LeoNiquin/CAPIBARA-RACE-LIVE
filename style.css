@@ -15,3 +15,10 @@
 @keyframes ctaPulse{70%{box-shadow:0 0 0 9px #d6ff6800}100%{box-shadow:0 0 0 0 #d6ff6800}}
 @keyframes toastPop{0%{scale:.82}100%{scale:1}}
 @media(max-width:720px){.live-cta{bottom:42px;padding:8px 11px;gap:5px}.live-cta strong{font-size:15px}.live-cta small{font-size:9px}.activity-toast{top:22%;font-size:16px}}
+
+/* Gradas y público de la arena */
+.crowd-strip{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px);flex-wrap:wrap;margin:4px auto 0;padding:7px 14px;width:max-content;max-width:100%;border:1px solid #a5c96b66;border-radius:999px;background:linear-gradient(90deg,#101e17ee,#314a2eee,#101e17ee);box-shadow:0 0 20px #9fd65a22;color:#efffd8;font:800 10px 'Barlow Condensed';letter-spacing:1.1px}
+.crowd-label{color:#d5f68e}.crowd-fans{font-size:17px;letter-spacing:2px;animation:fanWave 1.8s ease-in-out infinite}.crowd-strip strong{color:#ffe28a;text-shadow:0 0 10px #ffb52c66;animation:chantPulse 1.2s ease-in-out infinite alternate}
+@keyframes fanWave{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+@keyframes chantPulse{from{opacity:.75;scale:.98}to{opacity:1;scale:1.04}}
+@media(max-width:720px){.crowd-strip{gap:7px;padding:6px 9px;font-size:9px}.crowd-fans{font-size:14px}}
