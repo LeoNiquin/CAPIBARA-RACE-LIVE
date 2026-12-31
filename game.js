@@ -65,5 +65,16 @@ import { createRaceScene } from './scene3d.js';
     join:username=>{if(registering||counting||running){const r=findOrAdd(username);if(r)update()}}
   };
   function idleFrame(){scene.render();if(!running)raf=requestAnimationFrame(idleFrame)}
-  update();raf=requestAnimationFrame(idleFrame);window.addEventListener('beforeunload',()=>scene.dispose());
+  function connectTikTokBridge(){
+    const badge=$('liveStatus'),url='ws://127.0.0.1:21213';let socket;
+    const setStatus=(label,online=false)=>{if(badge){badge.textContent=label;badge.classList.toggle('connected',online)}};
+    const connect=()=>{
+      try{socket=new WebSocket(url)}catch{setStatus('TIKTOK DESCONECTADO');return}
+      socket.addEventListener('open',()=>setStatus('PUENTE LOCAL CONECTADO',true));
+      socket.addEventListener('message',event=>{try{const data=JSON.parse(event.data);if(data.type==='status'){setStatus(data.label||'CONECTADO',!!data.connected);return}if(data.type==='like')like(data.username);if(data.type==='gift'){if(/capybara|capibara/i.test(data.giftName||''))capybara(data.username);else if(/rose|rosa/i.test(data.giftName||''))rose(data.username,data.count||1)}}catch(error){console.warn('Evento TikTok inválido:',error)}});
+      socket.addEventListener('close',()=>{setStatus('TIKTOK DESCONECTADO');setTimeout(connect,3000)});
+      socket.addEventListener('error',()=>{setStatus('TIKTOK DESCONECTADO');socket.close()});
+    };connect();
+  }
+  update();connectTikTokBridge();raf=requestAnimationFrame(idleFrame);window.addEventListener('beforeunload',()=>scene.dispose());
 })();
