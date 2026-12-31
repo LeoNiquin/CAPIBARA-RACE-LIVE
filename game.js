@@ -64,7 +64,7 @@ if(THREE.GLTFLoader){
     dollModel.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide}}});
     scene.add(dollModel);
     dollFallback.visible=false;
-    const fallbackOverlay=$('doll-overlay');if(fallbackOverlay)fallbackOverlay.style.display='none';
+    const fallbackOverlay=$('doll-overlay');if(fallbackOverlay){const fallbackSvg=fallbackOverlay.querySelector('svg');if(fallbackSvg)fallbackSvg.style.display='none';}
     console.info('Modelo 3D original de la muñeca cargado correctamente');
   },undefined,error=>console.warn('No se pudo cargar el modelo 3D; se mantiene la muñeca de respaldo',error));
 }
