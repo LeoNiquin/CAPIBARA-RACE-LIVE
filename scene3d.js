@@ -197,6 +197,37 @@ export function createRaceScene(host) {
     }
   }
 
+  // Muñeca gigante inspirada en el juego: gira la cabeza al cambiar la señal.
+  const doll = new THREE.Group(); scene.add(doll);
+  doll.position.set(7.8,0,-7.15); doll.scale.setScalar(mobileMode?.82:1.08);
+  const dollSkin=mat(0xf0c49a,.72), dollDress=mat(0xe8a0a7,.82), dollHair=mat(0x241b18,.9);
+  const dollWhite=mat(0xfff4e6,.55), dollBlack=mat(0x171313,.35), dollSock=mat(0xf5eee0,.9);
+  const dollBody=new THREE.Mesh(new THREE.CylinderGeometry(.42,.56,1.05,16),dollDress);
+  dollBody.position.y=1.05;dollBody.castShadow=true;doll.add(dollBody);
+  const dollCollar=new THREE.Mesh(new THREE.SphereGeometry(.23,14,10),dollWhite);
+  dollCollar.position.set(0,1.52,.02);dollCollar.scale.set(1,.5,.8);doll.add(dollCollar);
+  const dollHeadPivot=new THREE.Group();dollHeadPivot.position.set(0,1.83,0);doll.add(dollHeadPivot);
+  const dollHead=new THREE.Mesh(new THREE.SphereGeometry(.48,20,16),dollSkin);
+  dollHead.scale.set(.9,1.08,.82);dollHead.castShadow=true;dollHeadPivot.add(dollHead);
+  const dollHairCap=new THREE.Mesh(new THREE.SphereGeometry(.49,18,14,0,Math.PI*2,0,Math.PI*.58),dollHair);
+  dollHairCap.scale.set(1,.95,.9);dollHairCap.position.y=.12;dollHeadPivot.add(dollHairCap);
+  for(const side of [-1,1]){
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),dollBlack);
+    eye.position.set(side*.17,.04,.39);dollHeadPivot.add(eye);
+    const pigtail=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),dollHair);
+    pigtail.position.set(side*.47,.13,-.02);pigtail.scale.set(.8,1.25,.8);dollHeadPivot.add(pigtail);
+    const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.52,4,8),dollSkin);
+    arm.position.set(side*.55,1.12,.02);arm.rotation.z=side*-.42;arm.castShadow=true;doll.add(arm);
+    const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.52,4,8),dollSock);
+    leg.position.set(side*.22,.28,.02);leg.castShadow=true;doll.add(leg);
+    const shoe=new THREE.Mesh(new THREE.BoxGeometry(.32,.14,.42),dollBlack);
+    shoe.position.set(side*.22,.08,.1);doll.add(shoe);
+  }
+  const dollBow=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),mat(0xd93655,.55));
+  dollBow.position.set(0,.52,.0);dollBow.scale.set(1,.7,.55);dollHeadPivot.add(dollBow);
+  const dollBase=new THREE.Mesh(new THREE.CylinderGeometry(.7,.82,.18,20),mat(0x3b2924,.8));
+  dollBase.position.y=-.1;doll.add(dollBase);
+  let dollHeadAngle=0;
   const racers = new Map();
   const sphere = (parent, name, color, pos, scale, material=null) => {
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(1,20,14), material || mat(color));
@@ -286,6 +317,6 @@ export function createRaceScene(host) {
   function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   const observer = new ResizeObserver(resize); observer.observe(host); resize();
   const clock = new THREE.Clock();
-  function render(){const t=clock.getElapsedTime();animatedFlags.forEach(f=>{f.mesh.rotation.y=Math.sin(t*2.2+f.phase)*.32;f.mesh.rotation.z=Math.sin(t*3+f.phase)*.08;});animatedCrowd.forEach(f=>{f.body.position.y=f.baseY+Math.abs(Math.sin(t*3.1+f.phase))*.055;f.arm.rotation.z=-.55+Math.sin(t*4.2+f.phase)*.72;});lamps.children.forEach((o,i)=>{if(o.isPointLight)o.intensity=.45+Math.sin(t*2+i)*.16;});for(const [id,obj] of racers){obj.body.position.y=.68+Math.sin(t*9+obj.phase)*.025;obj.body.rotation.z=Math.sin(t*4+obj.phase)*.025;obj.legs.forEach((leg,i)=>{leg.rotation.z=Math.sin(t*13+obj.phase+(i%2)*Math.PI)*.48;});}renderer.render(scene,camera);}
+  function render(signalGreen=true){const t=clock.getElapsedTime();const targetHeadAngle=signalGreen?Math.PI:0;dollHeadPivot.rotation.y=THREE.MathUtils.lerp(dollHeadPivot.rotation.y,targetHeadAngle,.075);dollHeadPivot.rotation.z=Math.sin(t*2.1)*(signalGreen?.015:.055);doll.position.y=Math.abs(Math.sin(t*2.4))*(signalGreen?.012:.035);animatedFlags.forEach(f=>{f.mesh.rotation.y=Math.sin(t*2.2+f.phase)*.32;f.mesh.rotation.z=Math.sin(t*3+f.phase)*.08;});animatedCrowd.forEach(f=>{f.body.position.y=f.baseY+Math.abs(Math.sin(t*3.1+f.phase))*.055;f.arm.rotation.z=-.55+Math.sin(t*4.2+f.phase)*.72;});lamps.children.forEach((o,i)=>{if(o.isPointLight)o.intensity=.45+Math.sin(t*2+i)*.16;});for(const [id,obj] of racers){obj.body.position.y=.68+Math.sin(t*9+obj.phase)*.025;obj.body.rotation.z=Math.sin(t*4+obj.phase)*.025;obj.legs.forEach((leg,i)=>{leg.rotation.z=Math.sin(t*13+obj.phase+(i%2)*Math.PI)*.48;});}renderer.render(scene,camera);}
   return { sync, render, dispose(){observer.disconnect();renderer.dispose();host.replaceChildren();} };
 }
