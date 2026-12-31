@@ -10,7 +10,7 @@ import { createRaceScene } from './scene3d.js';
   function add(name){if(!registering&&!running&&!counting)return;const r=findOrAdd(name);if(r)update()}
   function update(){
     $('runnerCount').textContent=racers.length+' CORREDOR'+(racers.length===1?'':'ES');
-    $('likeBtn').disabled=!selected||!registering;
+    $('likeBtn').disabled=!selected||(!registering&&!counting&&!running);
     $('roseBtn').disabled=!selected||!running;
     $('capybaraBtn').disabled=!selected||!running;
     $('startBtn').disabled=registering||counting||running;
