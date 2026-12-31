@@ -102,32 +102,76 @@ export function createRaceScene(host) {
   }
   function makeCapy(r) {
     const root = new THREE.Group(); scene.add(root);
-    const fur = mat(r.color), dark = mat(0x68462e), inner = mat(0xd59a70), black = mat(0x17130f,.4);
-    const body = sphere(root,'body',r.color,[0,.72,0],[.86,.62,.48],fur);
-    sphere(root,'head',r.color,[.68,.91,-.01],[.48,.48,.43],fur);
-    sphere(root,'snout',0xd6a477,[1.02,.72,-.02],[.32,.23,.3],mat(0xd6a477));
-    sphere(root,'nose',0x24180f,[1.27,.83,-.02],[.11,.08,.12],black);
-    sphere(root,'eye',0x17130f,[.87,1.08,-.36],[.065,.075,.045],black);
-    if(mobileMode){sphere(root,'eye-glint',0xffffff,[.89,1.11,-.397],[.018,.02,.012],mat(0xffffff,.18));sphere(root,'cheek',0xb87950,[.91,.78,-.34],[.13,.09,.055],mat(0xb87950));}
+    const fur = mat(r.color,.96), furLight=mat(0xc18b5e,.98), muzzleMat=mat(0xd6a477,.88);
+    const earMat=mat(0x68462e,.9), innerEar=mat(0xb97859,.92), black=mat(0x17100c,.28);
+    const cream=mat(0xf0d7a2,.72), pawMat=mat(0x493326,.95);
+    // Cuerpo bajo, ancho y alargado: silueta característica del capibara.
+    const body=sphere(root,'body',r.color,[-.02,.72,0],[.98,.61,.53],fur);
+    sphere(root,'rump',r.color,[-.48,.72,0],[.53,.57,.52],fur);
+    sphere(root,'shoulder',r.color,[.42,.78,0],[.48,.57,.49],fur);
+    sphere(root,'belly',0x9a6846,[.03,.39,0],[.68,.22,.39],mat(0x9a6846,.98));
+    // Cabeza ancha, hocico cuadrado y nariz oscura.
+    sphere(root,'head',r.color,[.69,1.02,0],[.48,.53,.43],fur);
+    sphere(root,'cheek-left',0xb77e53,[.84,.79,-.29],[.28,.24,.16],furLight);
+    sphere(root,'cheek-right',0xb77e53,[.84,.79,.29],[.28,.24,.16],furLight);
+    sphere(root,'snout',0xd6a477,[1.04,.76,0],[.38,.27,.34],muzzleMat);
+    sphere(root,'nose-bridge',r.color,[1.03,.96,0],[.27,.25,.26],fur);
+    sphere(root,'nose',0x24180f,[1.365,.84,0],[.105,.105,.18],black);
+    // Fosas nasales y brillo húmedo de la nariz.
     for(const side of [-1,1]){
-      sphere(root,'ear',0x68462e,[.48,1.32,side*.27],[.16,.18,.13],dark);
-      sphere(root,'ear-inner',0xd59a70,[.5,1.34,side*.365],[.08,.09,.035],inner);
+      sphere(root,'nostril',0x090806,[1.432,.865,side*.075],[.018,.027,.027],black);
+      sphere(root,'eye',0x120d09,[.82,1.17,side*.365],[.067,.078,.048],black);
+      sphere(root,'eye-glint',0xffedcf,[.84,1.202,side*.405],[.019,.022,.012],mat(0xffedcf,.22));
+      sphere(root,'ear',0x68462e,[.43,1.43,side*.285],[.16,.19,.14],earMat);
+      sphere(root,'ear-inner',0xb97859,[.47,1.45,side*.392],[.085,.105,.035],innerEar);
+      // Bigotes discretos a ambos lados del hocico.
+      for(let i=0;i<2;i++){
+        const whisker=new THREE.Mesh(new THREE.CylinderGeometry(.006,.009,.28,5),mat(0x3d3025));
+        whisker.position.set(1.03,.72-i*.055,side*(.37+i*.025));
+        whisker.rotation.x=side*(.72+i*.22);whisker.rotation.z=.25-i*.42;
+        root.add(whisker);
+      }
     }
+    // Dos incisivos pequeños, visibles bajo el hocico.
+    for(const side of [-1,1]){
+      const tooth=new THREE.Mesh(new THREE.BoxGeometry(.075,.105,.065),cream);
+      tooth.position.set(1.22,.535,side*.047);tooth.rotation.z=-.12;root.add(tooth);
+    }
+    // Mechones suaves sobre el lomo para dar textura sin cargar el móvil.
+    for(let i=0;i<11;i++){
+      const x=-.72+i*.135;
+      const tuft=sphere(root,'fur-tuft',0xb27a50,[x,1.255-Math.abs(x)*.12,Math.sin(i*2.1)*.055],[.12,.075,.095],i%3===0?furLight:fur);
+      tuft.rotation.z=-.12;
+    }
+    // Patas cortas y robustas con pequeñas pezuñas y dedos.
+    const legs=[];
+    for(const x of [-.59,.48]) for(const z of [-.32,.32]){
+      const leg=new THREE.Group();leg.position.set(x,.48,z);root.add(leg);
+      const upper=new THREE.Mesh(new THREE.CylinderGeometry(.13,.115,.34,12),fur);
+      upper.position.y=-.11;upper.castShadow=true;leg.add(upper);
+      const ankle=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.13,10),pawMat);
+      ankle.position.y=-.31;ankle.castShadow=true;leg.add(ankle);
+      const paw=sphere(leg,'paw',0x493326,[.045,-.37,0],[.17,.085,.145],pawMat);
+      for(let toe=-1;toe<=1;toe++){
+        sphere(leg,'toe',0x6b4934,[.16,-.39,toe*.075],[.065,.045,.035],pawMat);
+      }
+      legs.push(leg);
+    }
+    // Flor rosada: distintivo visual de las capibaras femeninas del juego.
     if(r.gender==='female'){
       const petalMat=mat(0xff79b8,.58),centerMat=mat(0xffd65c,.5);
-      const flower=new THREE.Group(); flower.position.set(.43,1.48,-.08); root.add(flower);
-      for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const petal=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),petalMat);petal.position.set(Math.cos(a)*.105,Math.sin(a)*.105,0);petal.scale.set(1,.82,.48);flower.add(petal);}
-      const center=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),centerMat);center.position.z=.035;flower.add(center);
+      const flower=new THREE.Group();flower.position.set(.38,1.58,-.12);root.add(flower);
+      for(let i=0;i<5;i++){
+        const a=i*Math.PI*2/5;
+        const petal=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),petalMat);
+        petal.position.set(Math.cos(a)*.105,Math.sin(a)*.105,0);petal.scale.set(1,.82,.48);flower.add(petal);
+      }
+      const center=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),centerMat);
+      center.position.z=.035;flower.add(center);
     }
-    const legs=[];
-    for(const x of [-.53,.48]) for(const z of [-.29,.29]){
-      const leg=new THREE.Group(); leg.position.set(x,.48,z); root.add(leg);
-      const limb=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.46,10),dark);
-      limb.position.y=-.18; limb.castShadow=true; leg.add(limb); legs.push(leg);
-    }
-    const nameTag=makeNameTag(r.name); root.add(nameTag);
-    const shadow=new THREE.Mesh(new THREE.CircleGeometry(.85,24),new THREE.MeshBasicMaterial({color:0x061009,transparent:true,opacity:.32}));
-    shadow.rotation.x=-Math.PI/2; shadow.position.y=-.16; root.add(shadow);
+    const nameTag=makeNameTag(r.name);root.add(nameTag);
+    const shadow=new THREE.Mesh(new THREE.CircleGeometry(.9,24),new THREE.MeshBasicMaterial({color:0x061009,transparent:true,opacity:.32}));
+    shadow.rotation.x=-Math.PI/2;shadow.position.y=-.16;root.add(shadow);
     return {root,body,legs,nameTag,phase:r.phase||0,boostGlow:new THREE.PointLight(0xcaff68,0,4)};
   }
   function sync(list, selectedId) {
