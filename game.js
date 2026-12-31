@@ -6,7 +6,7 @@ import { createRaceScene } from './scene3d.js?v=stadium-life-2';
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   function sound(kind){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();const notes=kind==='capybara'?[392,523,784,1046]:kind==='rose'?[880,1175]:kind==='win'?[523,659,784,1046]:kind==='start'?[440,554,659]:[740,980],now=audio.currentTime;notes.forEach((hz,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.type=kind==='capybara'?'triangle':'sine';o.frequency.setValueAtTime(hz,now+i*.085);g.gain.setValueAtTime(.0001,now+i*.085);g.gain.exponentialRampToValueAtTime(kind==='win'?.13:.065,now+i*.085+.018);g.gain.exponentialRampToValueAtTime(.0001,now+i*.085+.2);o.connect(g);g.connect(audio.destination);o.start(now+i*.085);o.stop(now+i*.085+.21);});}catch{}}
 
-  let crowdLoop=null,crowdGain=null;
+  let crowdLoop=null,crowdGain=null,crowdCheerTimer=null,lastLikeCheerAt=0;
   function crowdCheer(level='medium'){
     try{
       const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -30,13 +30,19 @@ import { createRaceScene } from './scene3d.js?v=stadium-life-2';
       for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(.45+Math.random()*.25);
       crowdLoop=audio.createBufferSource();crowdLoop.buffer=buffer;crowdLoop.loop=true;
       const filter=audio.createBiquadFilter();filter.type='bandpass';filter.frequency.value=520;filter.Q.value=.45;
-      crowdGain=audio.createGain();crowdGain.gain.value=.012;
+      crowdGain=audio.createGain();crowdGain.gain.value=.008;
       crowdLoop.connect(filter);filter.connect(crowdGain);crowdGain.connect(audio.destination);crowdLoop.start();
+      if(!crowdCheerTimer)crowdCheerTimer=setInterval(()=>{if(!document.hidden)crowdCheer('medium')},13500);
     }catch{}
   }
   function stopCrowdAmbience(){
-    try{if(crowdLoop){crowdLoop.stop();crowdLoop.disconnect();crowdLoop=null;}if(crowdGain){crowdGain.disconnect();crowdGain=null;}}catch{}
+    try{if(crowdCheerTimer){clearInterval(crowdCheerTimer);crowdCheerTimer=null;}if(crowdLoop){crowdLoop.stop();crowdLoop.disconnect();crowdLoop=null;}if(crowdGain){crowdGain.disconnect();crowdGain=null;}}catch{}
   }
+  function unlockArenaAudio(){
+    try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();startCrowdAmbience();crowdCheer('medium');document.removeEventListener('pointerdown',unlockArenaAudio,true);document.removeEventListener('keydown',unlockArenaAudio,true);}catch{}
+  }
+  document.addEventListener('pointerdown',unlockArenaAudio,true);
+  document.addEventListener('keydown',unlockArenaAudio,true);
   let lastSpoken='',lastActionVoiceAt=0,lastToastAt=0,toastTimer=null;
   function showToast(message,force=false){const el=$('activityToast');if(!el)return;const now=Date.now();if(!force&&now-lastToastAt<1300)return;lastToastAt=now;el.textContent=message;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
   function speakAction(message){const now=Date.now();if(now-lastActionVoiceAt<4200)return;lastActionVoiceAt=now;speak(message)}
@@ -77,20 +83,20 @@ import { createRaceScene } from './scene3d.js?v=stadium-life-2';
       const r=username?findOrAdd(username):selected;if(!r)return;
       if(username&&!existed){speak(r.name+' se une a la carrera desde la salida.');}
       const amount=Math.max(1,Math.min(10000,Math.floor(Number(count)||1)));
-      r.likes+=amount;sound('like');showToast('❤️ '+r.name+' está apoyando la carrera');update();return;
+      r.likes+=amount;sound('like');if(Date.now()-lastLikeCheerAt>5000){crowdCheer('medium');lastLikeCheerAt=Date.now()}showToast('❤️ '+r.name+' está apoyando la carrera');update();return;
     }
   }
   function rose(username,count=1){if(!running)return;const r=username?find(username):selected;if(!r)return;const n=Math.max(1,Math.min(10000,Math.floor(Number(count)||1)));r.roses+=n;r.progress=clamp(r.progress+n*.7,0,100);sound('rose');crowdCheer('medium');showToast('🌹 ¡'+r.name+' AVANZA!');speakAction(n>1?'¡'+r.name+' envió '+n+' rosas! Su capibara avanza.':'¡Rosa recibida! '+r.name+' hace avanzar a su capibara.');update();checkWinner(r)}
   function capybara(username){if(!running)return;const r=username?find(username):selected;if(!r)return;r.gifts++;r.boost=Math.min(12,r.boost+8);sound('capybara');crowdCheer('big');showToast('🐹 TURBO PARA '+r.name+' ¡ACELERA!',true);speakAction('¡Regalo de capibara! '+r.name+' activa el turbo y acelera.');update()}
-  function checkWinner(r){if(r.progress>=100&&!r.finished){r.finished=true;running=false;finished=true;sound('win');stopCrowdAmbience();crowdCheer('big');showToast('🏆 ¡'+r.name+' GANÓ LA CARRERA!',true);speak('¡Tenemos ganador! '+r.name+' ha llegado a la meta. ¡Felicitaciones!');$('raceStatus').textContent='🏆 GANÓ '+r.name;$('raceHint').textContent='¡Felicidades '+r.name+'!';update()}}
+  function checkWinner(r){if(r.progress>=100&&!r.finished){r.finished=true;running=false;finished=true;sound('win');crowdCheer('big');showToast('🏆 ¡'+r.name+' GANÓ LA CARRERA!',true);speak('¡Tenemos ganador! '+r.name+' ha llegado a la meta. ¡Felicitaciones!');$('raceStatus').textContent='🏆 GANÓ '+r.name;$('raceHint').textContent='¡Felicidades '+r.name+'!';update()}}
   function openRegistration(){if(registering||counting||running)return;if(finished){racers=[];selected=null;nextId=1;elapsed=0;finished=false;$('raceClock').textContent='00:00'}registering=true;registrationEnds=Date.now()+30000;$('raceStatus').textContent='INSCRIPCIONES ABIERTAS';showToast('📣 ¡INSCRIPCIONES ABIERTAS! ENTRA A LA CARRERA',true);speak('¡Inscripciones abiertas! Tienen treinta segundos para entrar. Escribe tu nombre o envía un like para que aparezca tu capibara. Atención: los likes no la hacen avanzar. Para avanzar durante la carrera, envía rosas o cualquier regalo. ¡Participa!');sound('start');crowdCheer('medium');update();clearInterval(registrationTimer);registrationTimer=setInterval(()=>{const left=Math.max(0,Math.ceil((registrationEnds-Date.now())/1000));$('raceHint').textContent='Inscripciones: '+left+' segundos';if(left<=0){clearInterval(registrationTimer);registrationTimer=null;registering=false;beginCountdown()}},200); }
   function beginCountdown(){if(!racers.length){$('raceStatus').textContent='SIN CORREDORES';$('raceHint').textContent='Reinicia para abrir otra inscripción';update();return}if(running||counting||finished)return;counting=true;let n=3;const overlay=$('countdown');overlay.hidden=false;overlay.textContent=String(n);$('raceStatus').textContent='PREPÁRATE';$('raceHint').textContent='La carrera comienza en…';speak('La carrera comienza en tres. Recuerda: envía rosas o regalos para hacer avanzar a tu capibara. Los regalos de capibara activan turbo.');sound('start');crowdCheer('medium');update();countdownTimer=setInterval(()=>{n--;if(n>0){overlay.textContent=String(n);speak(String(n));sound('like')}else if(n===0){overlay.textContent='¡YA!';crowdCheer('big');showToast('🏁 ¡COMIENZA LA CARRERA! ENVÍA REGALOS',true);speak('¡Ya! ¡Comienza la carrera! ¡Envía rosas o regalos para avanzar y llegar a los cien metros!');sound('start')}else{clearInterval(countdownTimer);countdownTimer=null;overlay.hidden=true;counting=false;startNow()}},1000)}
   function startNow(){$('raceClock').textContent='00:00';running=true;startCrowdAmbience();last=0;update();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
-  function tick(t){if(!running)return;if(!last)last=t;const dt=Math.min((t-last)/1000,.05);last=t;elapsed+=dt;$('raceClock').textContent=fmt(elapsed);let winner=null;racers.forEach(r=>{if(r.finished)return;const base=1.8+(r.id%4)*.02;const nextProgress=clamp(r.progress+(base+r.boost)*dt,0,100);const obstacleMarks=[18,36,54,72,88];if(r.obstacleIndex<obstacleMarks.length&&nextProgress>=obstacleMarks[r.obstacleIndex]){r.obstacleIndex++;r.slow=Math.max(r.slow,1.35);}const speedFactor=r.slow>0?.38:1;r.progress=clamp(r.progress+(base+r.boost)*speedFactor*dt,0,100);r.slow=Math.max(0,r.slow-dt);r.boost=Math.max(0,r.boost-dt*10);if(r.progress>=100&&!r.finished){r.finished=true;if(!winner)winner=r}});if(winner){running=false;finished=true;stopCrowdAmbience();crowdCheer('big');sound('win');showToast('🏆 ¡'+winner.name+' GANÓ LA CARRERA!',true);speak('¡Tenemos ganador! '+winner.name+' ha llegado a la meta. ¡Felicitaciones!');$('raceStatus').textContent='🏆 GANÓ '+winner.name;$('raceHint').textContent='¡Felicidades '+winner.name+'!';update();return}renderBoard();scene.sync(racers,selected?.id);scene.render();raf=requestAnimationFrame(tick)}
+  function tick(t){if(!running)return;if(!last)last=t;const dt=Math.min((t-last)/1000,.05);last=t;elapsed+=dt;$('raceClock').textContent=fmt(elapsed);let winner=null;racers.forEach(r=>{if(r.finished)return;const base=1.8+(r.id%4)*.02;const nextProgress=clamp(r.progress+(base+r.boost)*dt,0,100);const obstacleMarks=[18,36,54,72,88];if(r.obstacleIndex<obstacleMarks.length&&nextProgress>=obstacleMarks[r.obstacleIndex]){r.obstacleIndex++;r.slow=Math.max(r.slow,1.35);}const speedFactor=r.slow>0?.38:1;r.progress=clamp(r.progress+(base+r.boost)*speedFactor*dt,0,100);r.slow=Math.max(0,r.slow-dt);r.boost=Math.max(0,r.boost-dt*10);if(r.progress>=100&&!r.finished){r.finished=true;if(!winner)winner=r}});if(winner){running=false;finished=true;crowdCheer('big');sound('win');showToast('🏆 ¡'+winner.name+' GANÓ LA CARRERA!',true);speak('¡Tenemos ganador! '+winner.name+' ha llegado a la meta. ¡Felicitaciones!');$('raceStatus').textContent='🏆 GANÓ '+winner.name;$('raceHint').textContent='¡Felicidades '+winner.name+'!';update();return}renderBoard();scene.sync(racers,selected?.id);scene.render();raf=requestAnimationFrame(tick)}
   function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')}
   $('addBtn').addEventListener('click',()=>{add($('racerName').value);$('racerName').value='';$('racerName').focus()});$('racerName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addBtn').click()});
   $('likeBtn').addEventListener('click',()=>like());$('roseBtn').addEventListener('click',()=>rose());$('capybaraBtn').addEventListener('click',()=>capybara());$('startBtn').addEventListener('click',openRegistration);
-  $('resetBtn').addEventListener('click',()=>{stopCrowdAmbience();running=false;finished=false;counting=false;registering=false;clearInterval(countdownTimer);clearInterval(registrationTimer);countdownTimer=registrationTimer=null;$('countdown').hidden=true;cancelAnimationFrame(raf);racers=[];selected=null;elapsed=0;nextId=1;registrationEnds=0;$('raceClock').textContent='00:00';update()});
+  $('resetBtn').addEventListener('click',()=>{running=false;finished=false;counting=false;registering=false;clearInterval(countdownTimer);clearInterval(registrationTimer);countdownTimer=registrationTimer=null;$('countdown').hidden=true;cancelAnimationFrame(raf);racers=[];selected=null;elapsed=0;nextId=1;registrationEnds=0;$('raceClock').textContent='00:00';update()});
   $('leaderboardRows').addEventListener('click',e=>{const row=e.target.closest('.rank-row');if(!row)return;const name=row.querySelector('.rank-name')?.textContent.replace(' ◀','');selected=racers.find(r=>r.name===name)||selected;update()});
   window.CapybaraRaceEvents={
     like:(username,count=1)=>like(username,count),
@@ -111,5 +117,5 @@ import { createRaceScene } from './scene3d.js?v=stadium-life-2';
       socket.addEventListener('error',()=>{setStatus('TIKTOK DESCONECTADO');socket.close()});
     };connect();
   }
-  update();connectTikTokBridge();raf=requestAnimationFrame(idleFrame);window.addEventListener('beforeunload',()=>scene.dispose());
+  update();connectTikTokBridge();raf=requestAnimationFrame(idleFrame);window.addEventListener('beforeunload',()=>{stopCrowdAmbience();scene.dispose()});
 })();
