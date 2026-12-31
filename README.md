@@ -1,30 +1,38 @@
 # CAPIBARA RACE LIVE
 
-Videojuego de carreras de capibaras pensado para transmitir desde Windows mediante OBS.
+Carrera 3D de capibaras para transmitir desde Windows con OBS y recibir eventos reales de TikTok LIVE.
 
-## Primera base
+## Cuenta configurada
+- TikTok: https://www.tiktok.com/@le0niquin02
+- Identificador: `le0niquin02`
 
-Esta primera entrega es un prototipo web local para visualizar la pista y probar la lógica de carrera:
-- Añadir espectadores por nombre.
-- Seleccionar un corredor.
-- Simular likes para dar un impulso pequeño.
-- Simular regalos para activar un turbo mayor.
-- Ejecutar una carrera y mostrar el ganador.
-- Reiniciar y comenzar otra carrera.
+## Requisitos
+- Windows 10/11
+- Node.js 20 o superior
+- Conexión a internet
+- OBS Studio
 
-## Ejecutar en Windows
+## Instalación y ejecución
+1. Instala Node.js 20 o superior desde https://nodejs.org/.
+2. Descarga este repositorio en Windows.
+3. Abre la carpeta del proyecto y haz doble clic en `INICIAR-CAPIBARA.bat`.
+4. La primera ejecución instala las dependencias.
+5. Abre http://127.0.0.1:21213 en Chrome.
+6. En OBS agrega una **Fuente de navegador** con http://127.0.0.1:21213.
+7. Mantén abierta la ventana del servidor mientras transmites.
 
-1. Descarga o clona este repositorio.
-2. Abre `index.html` en Chrome o Edge.
-3. Para OBS, agrega una fuente **Captura de ventana** del navegador o una **Fuente de navegador** apuntando a la dirección publicada del proyecto.
+Cuando @le0niquin02 esté en un LIVE público, el servidor intentará conectarse automáticamente.
 
-## Estado de integración
+## Eventos
+- Likes: el espectador obtiene una sola capibara; likes repetidos no duplican corredores.
+- Regalo Rosa: avanza la capibara de quien envía el regalo.
+- Regalo cuyo nombre incluya “Capybara” o “Capibara”: activa turbo.
+- Los espectadores que entren durante conteo o carrera aparecen desde 0 metros.
 
-Los botones de likes y regalos son simulaciones de prueba. Todavía no existe conexión con TikTok LIVE. La integración real se desarrollará por separado, evitando colocar credenciales privadas en el navegador o en este repositorio público.
+## Aviso técnico
+La conexión utiliza `tiktok-live-connector`, un proyecto comunitario no oficial que lee el servicio interno Webcast de TikTok. No es una API oficial de TikTok y puede dejar de funcionar si TikTok cambia su protocolo. Para LIVE público normalmente no requiere contraseña de TikTok. Nunca introduzcas contraseñas ni códigos en este programa.
 
-## Siguiente desarrollo
+La conexión real solo se puede verificar cuando la cuenta esté transmitiendo en LIVE público y el servidor esté ejecutándose. TikTok puede agrupar u omitir eventos de likes.
 
-1. Mejorar modelos, animaciones y presentación de la pista.
-2. Añadir control de rondas, cuenta regresiva y podio.
-3. Implementar un servicio local para recibir eventos de TikTok LIVE mediante un conector compatible y mapearlos a los corredores.
-4. Probar estabilidad y rendimiento con OBS antes de usarlo en una transmisión real.
+## Iniciar
+Ejecuta `INICIAR-CAPIBARA.bat`.
