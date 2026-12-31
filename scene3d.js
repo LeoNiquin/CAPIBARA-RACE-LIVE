@@ -1,0 +1,102 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+export function createRaceScene(host) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x10271b);
+  scene.fog = new THREE.Fog(0x10271b, 24, 58);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  camera.position.set(0, 13, 22);
+  camera.lookAt(0, 0, -1);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  host.replaceChildren(renderer.domElement);
+  renderer.domElement.style.width = '100%';
+  renderer.domElement.style.height = '100%';
+  renderer.domElement.style.display = 'block';
+
+  scene.add(new THREE.HemisphereLight(0xd8f4d2, 0x263b29, 2.0));
+  const sun = new THREE.DirectionalLight(0xffe2b6, 3.0);
+  sun.position.set(-7, 15, 9); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
+  sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
+  scene.add(sun);
+
+  const mat = (color, roughness=0.82) => new THREE.MeshStandardMaterial({ color, roughness });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), mat(0x183b25));
+  ground.rotation.x = -Math.PI/2; ground.position.y = -0.22; ground.receiveShadow = true; scene.add(ground);
+
+  const track = new THREE.Group(); scene.add(track);
+  const laneMaterials = [mat(0x294b32), mat(0x223f2c)];
+  const laneMeshes = [];
+  const startX = -9.2, finishX = 9.2;
+  const lineMat = mat(0xb7c8a6);
+  const startLine = new THREE.Mesh(new THREE.BoxGeometry(.12,.035,12), lineMat);
+  startLine.position.set(startX, -.02, -1); track.add(startLine);
+  const finishLine = new THREE.Group(); finishLine.position.set(finishX, .02, -1); track.add(finishLine);
+  for(let z=-6;z<5.9;z+=.65) for(let x=0;x<2;x++){
+    const tile = new THREE.Mesh(new THREE.BoxGeometry(.34,.05,.34), mat((Math.round(z/.65)+x)%2?0xf2f0df:0x25352a));
+    tile.position.set((x-.5)*.35,0,z); finishLine.add(tile);
+  }
+  const trees = new THREE.Group(); scene.add(trees);
+  for(let i=0;i<34;i++){
+    const side = i%2 ? 1 : -1, z = -17 + (i*1.13)%32, x = side*(11.5+(i%4)*1.1);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.13,.22,1.5,7),mat(0x65462d));
+    trunk.position.set(x,.55,z); trunk.castShadow=true; trees.add(trunk);
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(.8+(i%3)*.18,10,8),mat(i%2?0x397044:0x285b37));
+    crown.position.set(x,1.65,z); crown.scale.set(1,1.15,1); crown.castShadow=true; trees.add(crown);
+  }
+
+  const racers = new Map();
+  const sphere = (parent, name, color, pos, scale, material=null) => {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1,20,14), material || mat(color));
+    mesh.name=name; mesh.position.set(...pos); mesh.scale.set(...scale); mesh.castShadow=true; mesh.receiveShadow=true; parent.add(mesh); return mesh;
+  };
+  function makeCapy(r) {
+    const root = new THREE.Group(); scene.add(root);
+    const fur = mat(r.color), dark = mat(0x68462e), inner = mat(0xd59a70), black = mat(0x17130f,.4);
+    const body = sphere(root,'body',r.color,[0,.72,0],[.86,.62,.48],fur);
+    sphere(root,'head',r.color,[.68,.91,-.01],[.48,.48,.43],fur);
+    sphere(root,'snout',0xd6a477,[1.02,.72,-.02],[.32,.23,.3],mat(0xd6a477));
+    sphere(root,'nose',0x24180f,[1.27,.83,-.02],[.11,.08,.12],black);
+    sphere(root,'eye',0x17130f,[.87,1.08,-.36],[.055,.065,.04],black);
+    for(const side of [-1,1]){
+      sphere(root,'ear',0x68462e,[.48,1.32,side*.27],[.16,.18,.13],dark);
+      sphere(root,'ear-inner',0xd59a70,[.5,1.34,side*.365],[.08,.09,.035],inner);
+    }
+    const legs=[];
+    for(const x of [-.53,.48]) for(const z of [-.29,.29]){
+      const leg=new THREE.Group(); leg.position.set(x,.48,z); root.add(leg);
+      const limb=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.46,10),dark);
+      limb.position.y=-.18; limb.castShadow=true; leg.add(limb); legs.push(leg);
+    }
+    const shadow=new THREE.Mesh(new THREE.CircleGeometry(.85,24),new THREE.MeshBasicMaterial({color:0x061009,transparent:true,opacity:.32}));
+    shadow.rotation.x=-Math.PI/2; shadow.position.y=-.16; root.add(shadow);
+    return {root,body,legs,phase:r.phase||0,boostGlow:new THREE.PointLight(0xcaff68,0,4)};
+  }
+  function sync(list, selectedId) {
+    const alive=new Set(list.map(r=>r.id));
+    for(const [id,obj] of racers) if(!alive.has(id)){scene.remove(obj.root);racers.delete(id);}
+    for(const r of list){
+      let obj=racers.get(r.id); if(!obj){obj=makeCapy(r);racers.set(r.id,obj);obj.root.position.y=0;}
+      const laneGap= Math.min(1.9, 11.5/Math.max(3,list.length));
+      const z=(list.indexOf(r)-(list.length-1)/2)*laneGap-1;
+      const x=startX+(finishX-startX)*r.progress/100;
+      obj.root.position.set(x,0,z); obj.root.rotation.y=0;
+      obj.root.scale.setScalar(list.length>6?.78:1);
+      obj.boostGlow.position.set(-.2,1.6,0); obj.root.add(obj.boostGlow);
+      obj.boostGlow.intensity=r.boost>0?2.5:0;
+      obj.root.traverse(m=>{if(m.isMesh&&m.material&&m.material.emissive){m.material.emissive.setHex(r.id===selectedId?0x10200a:0x000000);}});
+    }
+  }
+  function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  const observer = new ResizeObserver(resize); observer.observe(host); resize();
+  const clock = new THREE.Clock();
+  function render(){const t=clock.getElapsedTime();for(const [id,obj] of racers){obj.body.position.y=.72+Math.sin(t*9+obj.phase)*.035;obj.body.rotation.z=Math.sin(t*4+obj.phase)*.025;obj.legs.forEach((leg,i)=>{leg.rotation.z=Math.sin(t*13+obj.phase+(i%2)*Math.PI)*.48;});}renderer.render(scene,camera);}
+  return { sync, render, dispose(){observer.disconnect();renderer.dispose();host.replaceChildren();} };
+}
