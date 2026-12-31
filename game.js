@@ -23,7 +23,7 @@ import { createRaceScene } from './scene3d.js';
   function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   function like(username){
     if(finished)return;
-    if(registering){const r=username?findOrAdd(username):selected;if(!r)return;r.likes++;sound('like');update();return}
+    if(registering||counting||running){const r=username?findOrAdd(username):selected;if(!r)return;r.likes++;sound('like');update();return}
     if(running&&username){const r=findOrAdd(username);if(!r)return;r.likes++;sound('like');update()}
   }
   function rose(username,count=1){if(!running)return;const r=username?find(username):selected;if(!r)return;const n=Math.max(1,Math.min(10000,Math.floor(Number(count)||1)));r.roses+=n;r.progress=clamp(r.progress+n*.7,0,100);sound('rose');update();checkWinner(r)}
@@ -43,7 +43,7 @@ import { createRaceScene } from './scene3d.js';
     rose:(username,count=1)=>rose(username,count),
     gift:(username,giftName)=>/capybara|capibara/i.test(giftName||'')?capybara(username):rose(username,1),
     capybara:username=>capybara(username),
-    join:username=>{if(registering||running){const r=findOrAdd(username);if(r)update()}}
+    join:username=>{if(registering||counting||running){const r=findOrAdd(username);if(r)update()}}
   };
   function idleFrame(){scene.render();if(!running)raf=requestAnimationFrame(idleFrame)}
   update();raf=requestAnimationFrame(idleFrame);window.addEventListener('beforeunload',()=>scene.dispose());
