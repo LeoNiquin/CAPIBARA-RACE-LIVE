@@ -95,6 +95,7 @@ export function createRaceScene(host) {
   const crowdStand=new THREE.Group();scene.add(crowdStand);
   const crowdColors=[0xf4cf72,0xe36d55,0x79b7a0,0xe9e7d2,0x8b9fe0,0xf09ac0,0x9acb65];
   const crowdCount=mobileMode?42:78;
+  const animatedCrowd=[];
   for(const side of [-1,1]){
     const standBase=new THREE.Mesh(new THREE.BoxGeometry(18.8,.55,1.45),mat(0x263d2d,.9));
     standBase.position.set(0,.18,-1+side*8.25);crowdStand.add(standBase);
@@ -108,6 +109,7 @@ export function createRaceScene(host) {
       head.position.set(x,.99+row*.13,z);crowdStand.add(head);
       const arm=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.38,6),mat(color,.8));
       arm.position.set(x+.13,1.12+row*.13,z);arm.rotation.z=-.55;crowdStand.add(arm);
+      animatedCrowd.push({body,arm,baseY:body.position.y,phase:(n*1.73)+(side>0?1.1:0)});
     }
     const banner=new THREE.Mesh(new THREE.BoxGeometry(4.1,.9,.08),mat(side>0?0xc7f36b:0xf0b65d,.75));
     banner.position.set(side>0?-5.7:5.7,1.75,-1+side*7.5);crowdStand.add(banner);
@@ -283,6 +285,6 @@ export function createRaceScene(host) {
   function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   const observer = new ResizeObserver(resize); observer.observe(host); resize();
   const clock = new THREE.Clock();
-  function render(){const t=clock.getElapsedTime();animatedFlags.forEach(f=>{f.mesh.rotation.y=Math.sin(t*2.2+f.phase)*.32;f.mesh.rotation.z=Math.sin(t*3+f.phase)*.08;});lamps.children.forEach((o,i)=>{if(o.isPointLight)o.intensity=.45+Math.sin(t*2+i)*.16;});for(const [id,obj] of racers){obj.body.position.y=.68+Math.sin(t*9+obj.phase)*.025;obj.body.rotation.z=Math.sin(t*4+obj.phase)*.025;obj.legs.forEach((leg,i)=>{leg.rotation.z=Math.sin(t*13+obj.phase+(i%2)*Math.PI)*.48;});}renderer.render(scene,camera);}
+  function render(){const t=clock.getElapsedTime();animatedFlags.forEach(f=>{f.mesh.rotation.y=Math.sin(t*2.2+f.phase)*.32;f.mesh.rotation.z=Math.sin(t*3+f.phase)*.08;});animatedCrowd.forEach(f=>{f.body.position.y=f.baseY+Math.abs(Math.sin(t*3.1+f.phase))*.055;f.arm.rotation.z=-.55+Math.sin(t*4.2+f.phase)*.72;});lamps.children.forEach((o,i)=>{if(o.isPointLight)o.intensity=.45+Math.sin(t*2+i)*.16;});for(const [id,obj] of racers){obj.body.position.y=.68+Math.sin(t*9+obj.phase)*.025;obj.body.rotation.z=Math.sin(t*4+obj.phase)*.025;obj.legs.forEach((leg,i)=>{leg.rotation.z=Math.sin(t*13+obj.phase+(i%2)*Math.PI)*.48;});}renderer.render(scene,camera);}
   return { sync, render, dispose(){observer.disconnect();renderer.dispose();host.replaceChildren();} };
 }
