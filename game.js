@@ -8,8 +8,16 @@ function audio(){if(!audioCtx){const C=window.AudioContext||window.webkitAudioCo
 function tone(freq,duration=.16,type='sine',volume=.075,when=0){const c=audio();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.03)}
 function noise(duration=.18,volume=.045,when=0){const c=audio();if(!c)return;const n=Math.floor(c.sampleRate*duration),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=c.createBufferSource(),g=c.createGain(),t=c.currentTime+when;src.buffer=b;g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);src.connect(g);g.connect(c.destination);src.start(t)}
 function sound(freq=600,duration=.12){tone(freq,duration,'sine',.08)}
-function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
-function playTheme(){if(musicTimer)return;const notes=[392,440,523,440,349,392,466,392];musicStep=0;musicTimer=setInterval(()=>{if(!state.running){stopMusic();return}tone(notes[musicStep%notes.length],.24,'triangle',.025);musicStep++},360)}
+let musicNodes=[];
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}const c=audioCtx;if(c){const now=c.currentTime;musicNodes.forEach(n=>{try{n.gain.gain.cancelScheduledValues(now);n.gain.gain.setTargetAtTime(.0001,now,.18);n.osc.stop(now+1)}catch{}})}musicNodes=[]}
+function playTheme(){if(musicTimer)return;const c=audio();if(!c)return;musicStep=0;
+ // Fondo musical original: colchón de sintetizador, bajo pulsante y melodía suave.
+ const pad=(freq,volume,type='sine')=>{const o=c.createOscillator(),g=c.createGain(),filter=c.createBiquadFilter();o.type=type;o.frequency.value=freq;filter.type='lowpass';filter.frequency.value=950;g.gain.value=.0001;o.connect(filter);filter.connect(g);g.connect(c.destination);o.start();g.gain.setTargetAtTime(volume,c.currentTime,.9);musicNodes.push({osc:o,gain:g})};
+ [130.81,196,261.63,329.63].forEach((n,i)=>pad(n,i===0?.018:.011,i===0?'triangle':'sine'));
+ const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
+ const melody=[523.25,587.33,659.25,587.33,493.88,440,392,440];
+ const playBar=()=>{if(!state.running){stopMusic();return}const chord=chords[musicStep%chords.length];chord.forEach((n,i)=>tone(n,.95,'sine',.014,i*.035));tone(65.41,.42,'triangle',.028);tone(melody[musicStep%melody.length],.55,'triangle',.025,.18);musicStep++};
+ playBar();musicTimer=setInterval(playBar,1450)}
 function cueStart(){const notes=[523,659,784,659,587,698,880,698];notes.forEach((n,i)=>tone(n,.22,'triangle',.055,i*.24));playTheme()}
 function cueRed(){tone(196,.42,'sawtooth',.065);tone(147,.5,'triangle',.045,.12)}
 function cueGreen(){[659,784,988].forEach((n,i)=>tone(n,.16,'sine',.045,i*.09))}
