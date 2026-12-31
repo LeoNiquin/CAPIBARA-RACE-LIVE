@@ -71,7 +71,7 @@ import { createRaceScene } from './scene3d.js';
     const connect=()=>{
       try{socket=new WebSocket(url)}catch{setStatus('TIKTOK DESCONECTADO');return}
       socket.addEventListener('open',()=>setStatus('PUENTE LOCAL CONECTADO',true));
-      socket.addEventListener('message',event=>{try{const data=JSON.parse(event.data);if(data.type==='status'){setStatus(data.label||'CONECTADO',!!data.connected);return}if(data.type==='like')like(data.username);if(data.type==='gift'){if(/capybara|capibara/i.test(data.giftName||''))capybara(data.username);else if(/rose|rosa/i.test(data.giftName||''))rose(data.username,data.count||1)}}catch(error){console.warn('Evento TikTok inválido:',error)}});
+      socket.addEventListener('message',event=>{try{const data=JSON.parse(event.data);if(data.type==='status'){setStatus(data.label||'CONECTADO',!!data.connected);return}if(data.type==='like')like(data.username);if(data.type==='gift'){rose(data.username,data.count||1);if(/capybara|capibara/i.test(data.giftName||''))capybara(data.username)}}catch(error){console.warn('Evento TikTok inválido:',error)}});
       socket.addEventListener('close',()=>{setStatus('TIKTOK DESCONECTADO');setTimeout(connect,3000)});
       socket.addEventListener('error',()=>{setStatus('TIKTOK DESCONECTADO');socket.close()});
     };connect();
