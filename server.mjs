@@ -10,7 +10,7 @@ const PORT=21213,CREATOR='le0niquin02';
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8'};
 const server=http.createServer((req,res)=>{
   const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
-  const requested=pathname==='/'?'index.html':pathname.replace(/^\\/+/, '');
+  const requested=pathname==='/'?'index.html':pathname.replace(/^\/+/, '');
   const file=path.resolve(ROOT,requested);
   if(!file.startsWith(ROOT+path.sep)){res.writeHead(403);res.end('Forbidden');return}
   fs.readFile(file,(err,data)=>{if(err){res.writeHead(err.code==='ENOENT'?404:500);res.end('No encontrado');return}res.writeHead(200,{'Content-Type':MIME[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(data)});
