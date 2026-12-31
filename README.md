@@ -24,9 +24,11 @@ Carrera 3D de capibaras para transmitir desde Windows con OBS y recibir eventos 
 Cuando @le0niquin02 esté en un LIVE público, el servidor intentará conectarse automáticamente.
 
 ## Eventos
-- Likes: el espectador obtiene una sola capibara; likes repetidos no duplican corredores.
-- Regalo Rosa: avanza la capibara de quien envía el regalo.
-- Regalo cuyo nombre incluya “Capybara” o “Capibara”: activa turbo.
+- Likes: el espectador obtiene una sola capibara; se suma la cantidad de likes reportada por TikTok sin duplicar corredores.
+- Todos los tipos de regalos recibidos avanzan la capibara de quien los envía, contando la cantidad del regalo.
+- Los regalos en cadena se contabilizan al finalizar la cadena para evitar sumar repetidamente cantidades acumuladas.
+- Regalo cuyo nombre incluya “Capybara” o “Capibara”: además activa turbo.
+- Si TikTok pierde la conexión durante el LIVE, el servidor intenta reconectarse automáticamente cada 15 segundos.
 - Los espectadores que entren durante conteo o carrera aparecen desde 0 metros.
 
 ## Aviso técnico
