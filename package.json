@@ -3,49 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": {
-    "start": "node server.mjs",
-    "desktop": "electron .",
-    "dist:win": "electron-builder --win nsis"
-  },
-  "engines": {
-    "node": ">=20"
-  },
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=20" },
   "dependencies": {
     "tiktok-live-connector": "^2.6.0",
     "ws": "^8.18.0"
-  },
-  "devDependencies": {
-    "electron": "^34.3.0",
-    "electron-builder": "^25.1.8"
-  },
-  "build": {
-    "appId": "com.leoniquin.capibararacelive",
-    "productName": "Capibara Race Live",
-    "asar": true,
-    "files": [
-      "**/*",
-      "!dist/**",
-      "!node_modules/.cache/**"
-    ],
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": true,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": false,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "Capibara Race Live"
-    }
-  },
-  "main": "electron-main.cjs"
+  }
 }
