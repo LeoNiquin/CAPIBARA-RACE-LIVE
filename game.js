@@ -5,7 +5,7 @@ const names=()=>[...state.players.values()].sort((a,b)=>b.progress-a.progress);
 const capy='<svg viewBox="0 0 80 48" aria-hidden="true"><ellipse cx="36" cy="28" rx="29" ry="17" fill="#a96d3e"/><ellipse cx="58" cy="22" rx="17" ry="14" fill="#bd8350"/><ellipse cx="71" cy="29" rx="9" ry="6" fill="#d7a06a"/><circle cx="63" cy="12" r="5" fill="#7d4d30"/><circle cx="60" cy="20" r="2" fill="#17120e"/><circle cx="73" cy="27" r="1.8" fill="#17120e"/><path d="M18 39v7M49 40v6" stroke="#684127" stroke-width="5" stroke-linecap="round"/></svg>';
 let audioCtx=null,musicTimer=null,musicBassTimer=null,musicStep=0,audioUnlocked=false,musicBus=null;
 const backgroundMusic=new Audio('https://leoniquin.github.io/CAPIBARA-RACE-LIVE/squid.mp3');backgroundMusic.loop=true;backgroundMusic.preload='auto';backgroundMusic.volume=.34;
-const soundFiles={doll:'https://storage.instantsbutton.com/doll-green-red-light.mp3',alert:'https://storage.instantsbutton.com/alerta-peru.mp3',shot:'https://storage.instantsbutton.com/juego-armas-de-larga.mp3'};
+const soundFiles={doll:'https://www.myinstants.com/media/sounds/alto-yo-ya-estuve-en-estos-juegos.mp3',alert:'https://storage.instantsbutton.com/alerta-peru.mp3',shot:'https://storage.instantsbutton.com/juego-armas-de-larga.mp3'};
 const soundBank={};
 Object.entries(soundFiles).forEach(([name,src])=>{const a=new Audio();a.src=src;a.preload='auto';a.volume=.95;a.addEventListener('error',()=>console.warn('No se pudo cargar el MP3:',name,a.error?.message||a.error));soundBank[name]=a;});
 function audio(){if(!audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;audioCtx=new C()}if(audioCtx.state==='suspended')audioCtx.resume().catch(e=>console.warn('AudioContext no pudo reanudarse',e));return audioCtx}
