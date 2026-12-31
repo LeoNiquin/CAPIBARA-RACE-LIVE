@@ -89,7 +89,7 @@ export function createRaceScene(host) {
     ctx.fillText(x===startX?'SALIDA':'META',256,66);
     const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
     const signFace=new THREE.Mesh(new THREE.PlaneGeometry(4.25,.78),new THREE.MeshBasicMaterial({map:signTexture,side:THREE.DoubleSide}));
-    signFace.position.set(.205,2.82,-1);signFace.rotation.y=Math.PI/2;gate.add(signFace);
+    signFace.position.set(.205,2.82,-1);gate.add(signFace);
   }
   // Gradas laterales con público de colores, a escala reducida para móvil.
   const crowdStand=new THREE.Group();scene.add(crowdStand);
