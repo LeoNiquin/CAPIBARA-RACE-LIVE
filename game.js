@@ -54,8 +54,8 @@ import { createRaceScene } from './scene3d.js?v=obstacles-visible-2';
     if(last.length>=3&&last.endsWith('a')&&!maleExceptions.has(last))return 'female';
     return 'male';
   }
-  function find(name){name=(name||'').trim().replace(/^@/,'').slice(0,18);if(!name)return null;return racers.find(x=>x.name.toLowerCase()==='@'+name.toLowerCase())||null}
-  function findOrAdd(name){name=(name||'').trim().replace(/^@/,'').slice(0,18);if(!name)return null;let r=find(name);if(!r){r={id:nextId++,name:'@'+name,progress:0,boost:0,slow:0,obstacleIndex:0,likes:0,gifts:0,roses:0,color:colors[(nextId-2)%colors.length],gender:detectGender(name),finished:false,phase:Math.random()*6.28};racers.push(r);}selected=r;return r;}
+  function find(name){name=(name||'').trim().replace(/^@/,'').slice(0,18);if(!name)return null;return racers.find(x=>x.name.toLowerCase()===name.toLowerCase())||null}
+  function findOrAdd(name){name=(name||'').trim().replace(/^@/,'').slice(0,18);if(!name)return null;let r=find(name);if(!r){r={id:nextId++,name:name,progress:0,boost:0,slow:0,obstacleIndex:0,likes:0,gifts:0,roses:0,color:colors[(nextId-2)%colors.length],gender:detectGender(name),finished:false,phase:Math.random()*6.28};racers.push(r);}selected=r;return r;}
   function add(name){if(!registering&&!running&&!counting)return;const r=findOrAdd(name);if(r)update()}
   function update(){
     $('runnerCount').textContent=racers.length+' CORREDOR'+(racers.length===1?'':'ES');
