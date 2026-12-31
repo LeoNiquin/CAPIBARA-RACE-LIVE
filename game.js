@@ -1,27 +1,50 @@
 import { createRaceScene } from './scene3d.js';
 (() => {
   const host=document.getElementById('race3d'),scene=createRaceScene(host),$=id=>document.getElementById(id);
-  let racers=[],running=false,finished=false,counting=false,countdownTimer=null,last=0,elapsed=0,raf=0,selected=null,nextId=1,audio=null;
+  let racers=[],running=false,finished=false,counting=false,registering=false,countdownTimer=null,registrationTimer=null,last=0,elapsed=0,raf=0,selected=null,nextId=1,audio=null,registrationEnds=0;
   const colors=['#d99a61','#b9a078','#e0b77a','#a97850','#c68c64','#d7c18f','#8f765c','#e2a46f','#bd8054','#d0a36d'];
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   function sound(kind){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();const notes=kind==='capybara'?[392,523,784,1046]:kind==='rose'?[880,1175]:kind==='win'?[523,659,784,1046]:kind==='start'?[440,554,659]:[740,980],now=audio.currentTime;notes.forEach((hz,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.type=kind==='capybara'?'triangle':'sine';o.frequency.setValueAtTime(hz,now+i*.085);g.gain.setValueAtTime(.0001,now+i*.085);g.gain.exponentialRampToValueAtTime(kind==='win'?.13:.065,now+i*.085+.018);g.gain.exponentialRampToValueAtTime(.0001,now+i*.085+.2);o.connect(g);g.connect(audio.destination);o.start(now+i*.085);o.stop(now+i*.085+.21);});}catch{}}
-  function findOrAdd(name){name=(name||'').trim().replace(/^@/,'').slice(0,18);if(!name)return null;let r=racers.find(x=>x.name.toLowerCase()==='@'+name.toLowerCase());if(!r){r={id:nextId++,name:'@'+name,progress:0,boost:0,likes:0,gifts:0,roses:0,color:colors[(nextId-2)%colors.length],finished:false,phase:Math.random()*6.28};racers.push(r);}selected=r;return r;}
-  function add(name){if(findOrAdd(name))update()}
-  function update(){$('runnerCount').textContent=racers.length+' CORREDOR'+(racers.length===1?'':'ES');$('likeBtn').disabled=!selected||finished;$('roseBtn').disabled=!selected||finished;$('capybaraBtn').disabled=!selected||finished;$('startBtn').disabled=!racers.length||running||counting;$('startBtn').textContent=finished?'▶ NUEVA CARRERA':'▶ INICIAR CARRERA';$('raceStatus').textContent=finished?'CARRERA FINALIZADA':counting?'PREPÁRATE':running?'¡EN COMPETENCIA!':racers.length?'CORREDORES LISTOS':'ESPERANDO CORREDORES';$('raceHint').textContent=selected?'Seleccionado: '+selected.name:'Agrega participantes para comenzar';renderBoard();scene.sync(racers,selected?.id);scene.render()}
+  function find(name){name=(name||'').trim().replace(/^@/,'').slice(0,18);if(!name)return null;return racers.find(x=>x.name.toLowerCase()==='@'+name.toLowerCase())||null}
+  function findOrAdd(name){name=(name||'').trim().replace(/^@/,'').slice(0,18);if(!name)return null;let r=find(name);if(!r){r={id:nextId++,name:'@'+name,progress:0,boost:0,likes:0,gifts:0,roses:0,color:colors[(nextId-2)%colors.length],finished:false,phase:Math.random()*6.28};racers.push(r);}selected=r;return r;}
+  function add(name){if(!registering&&!running&&!counting)return;const r=findOrAdd(name);if(r)update()}
+  function update(){
+    $('runnerCount').textContent=racers.length+' CORREDOR'+(racers.length===1?'':'ES');
+    $('likeBtn').disabled=!selected||!registering;
+    $('roseBtn').disabled=!selected||!running;
+    $('capybaraBtn').disabled=!selected||!running;
+    $('startBtn').disabled=registering||counting||running;
+    $('startBtn').textContent=finished?'▶ NUEVA RONDA':racers.length?'▶ ABRIR INSCRIPCIONES':'▶ ABRIR INSCRIPCIONES';
+    $('raceStatus').textContent=finished?'CARRERA FINALIZADA':registering?'INSCRIPCIONES ABIERTAS':counting?'PREPÁRATE':running?'¡EN COMPETENCIA!':racers.length?'CORREDORES LISTOS':'ESPERANDO INSCRIPCIONES';
+    $('raceHint').textContent=registering?'Inscripciones: '+Math.max(0,Math.ceil((registrationEnds-Date.now())/1000))+' segundos':selected?'Seleccionado: '+selected.name:running?'Los nuevos likes entran desde 0 metros':'Abre las inscripciones para iniciar';
+    renderBoard();scene.sync(racers,selected?.id);scene.render();
+  }
   function renderBoard(){const sorted=[...racers].sort((a,b)=>b.progress-a.progress);$('leaderboardRows').innerHTML=sorted.length?sorted.map((r,i)=>'<div class="rank-row"><span class="rank-num">#'+(i+1)+'</span><span class="rank-name">'+escapeHtml(r.name)+(r===selected?' ◀':'')+'</span><span class="rank-progress">'+r.progress.toFixed(1)+' m · 🌹 '+r.roses+' · ♥ '+r.likes+'</span></div>').join(''):'<div class="empty">Todavía no hay corredores en pista.</div>'}
   function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-  function like(username){if(finished)return;const before=racers.length;const r=username?findOrAdd(username):selected;if(!r)return;r.likes++;sound('like');update();if(racers.length>before&&!running&&!counting)beginCountdown();}
-  function rose(username,count=1){const r=username?findOrAdd(username):selected;if(!r||finished)return;const n=Math.max(1,Math.min(10000,Math.floor(Number(count)||1)));r.roses+=n;r.progress=clamp(r.progress+n*.7,0,100);sound('rose');update();checkWinner(r)}
-  function capybara(username){const r=username?findOrAdd(username):selected;if(!r||finished)return;r.gifts++;r.boost+=55;sound('capybara');update()}
+  function like(username){
+    if(finished)return;
+    if(registering){const r=username?findOrAdd(username):selected;if(!r)return;r.likes++;sound('like');update();return}
+    if(running&&username){const r=findOrAdd(username);if(!r)return;r.likes++;sound('like');update()}
+  }
+  function rose(username,count=1){if(!running)return;const r=username?find(username):selected;if(!r)return;const n=Math.max(1,Math.min(10000,Math.floor(Number(count)||1)));r.roses+=n;r.progress=clamp(r.progress+n*.7,0,100);sound('rose');update();checkWinner(r)}
+  function capybara(username){if(!running)return;const r=username?find(username):selected;if(!r)return;r.gifts++;r.boost+=55;sound('capybara');update()}
   function checkWinner(r){if(r.progress>=100&&!r.finished){r.finished=true;running=false;finished=true;sound('win');$('raceStatus').textContent='🏆 GANÓ '+r.name;$('raceHint').textContent='¡Felicidades '+r.name+'!';update()}}
-  function start(){if(!racers.length||running||counting)return;if(finished){racers.forEach(r=>{r.progress=0;r.boost=0;r.finished=false});elapsed=0;finished=false}beginCountdown()}\n  function beginCountdown(){if(!racers.length||running||counting||finished)return;counting=true;let n=3;const overlay=$('countdown');overlay.hidden=false;overlay.textContent=String(n);$('raceStatus').textContent='PREPÁRATE';$('raceHint').textContent='La carrera comienza en…';sound('start');countdownTimer=setInterval(()=>{n--;if(n>0){overlay.textContent=String(n);sound('like')}else if(n===0){overlay.textContent='¡YA!';sound('start')}else{clearInterval(countdownTimer);countdownTimer=null;overlay.hidden=true;counting=false;startNow()}},1000)}\n  function startNow(){$('raceClock').textContent='00:00';running=true;last=0;update();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
-  function tick(t){if(!running)return;if(!last)last=t;const dt=Math.min((t-last)/1000,.05);last=t;elapsed+=dt;$('raceClock').textContent=fmt(elapsed);let winner=null;racers.forEach(r=>{const base=5.2+(r.id%4)*.45;r.progress=clamp(r.progress+(base+r.boost)*dt,0,100);r.boost=Math.max(0,r.boost-dt*10);if(r.progress>=100&&!r.finished){r.finished=true;if(!winner)winner=r}});if(winner){running=false;finished=true;sound('win');$('raceStatus').textContent='🏆 GANÓ '+winner.name;$('raceHint').textContent='¡Felicidades '+winner.name+'!';update();return}renderBoard();scene.sync(racers,selected?.id);scene.render();raf=requestAnimationFrame(tick)}
+  function openRegistration(){if(registering||counting||running)return;if(finished){racers=[];selected=null;nextId=1;elapsed=0;finished=false;$('raceClock').textContent='00:00'}registering=true;registrationEnds=Date.now()+30000;$('raceStatus').textContent='INSCRIPCIONES ABIERTAS';sound('start');update();clearInterval(registrationTimer);registrationTimer=setInterval(()=>{const left=Math.max(0,Math.ceil((registrationEnds-Date.now())/1000));$('raceHint').textContent='Inscripciones: '+left+' segundos';if(left<=0){clearInterval(registrationTimer);registrationTimer=null;registering=false;beginCountdown()}},200); }
+  function beginCountdown(){if(!racers.length){$('raceStatus').textContent='SIN CORREDORES';$('raceHint').textContent='Reinicia para abrir otra inscripción';update();return}if(running||counting||finished)return;counting=true;let n=3;const overlay=$('countdown');overlay.hidden=false;overlay.textContent=String(n);$('raceStatus').textContent='PREPÁRATE';$('raceHint').textContent='La carrera comienza en…';sound('start');update();countdownTimer=setInterval(()=>{n--;if(n>0){overlay.textContent=String(n);sound('like')}else if(n===0){overlay.textContent='¡YA!';sound('start')}else{clearInterval(countdownTimer);countdownTimer=null;overlay.hidden=true;counting=false;startNow()}},1000)}
+  function startNow(){$('raceClock').textContent='00:00';running=true;last=0;update();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+  function tick(t){if(!running)return;if(!last)last=t;const dt=Math.min((t-last)/1000,.05);last=t;elapsed+=dt;$('raceClock').textContent=fmt(elapsed);let winner=null;racers.forEach(r=>{if(r.finished)return;const base=5.2+(r.id%4)*.45;r.progress=clamp(r.progress+(base+r.boost)*dt,0,100);r.boost=Math.max(0,r.boost-dt*10);if(r.progress>=100&&!r.finished){r.finished=true;if(!winner)winner=r}});if(winner){running=false;finished=true;sound('win');$('raceStatus').textContent='🏆 GANÓ '+winner.name;$('raceHint').textContent='¡Felicidades '+winner.name+'!';update();return}renderBoard();scene.sync(racers,selected?.id);scene.render();raf=requestAnimationFrame(tick)}
   function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')}
   $('addBtn').addEventListener('click',()=>{add($('racerName').value);$('racerName').value='';$('racerName').focus()});$('racerName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addBtn').click()});
-  $('likeBtn').addEventListener('click',()=>like());$('roseBtn').addEventListener('click',()=>rose());$('capybaraBtn').addEventListener('click',()=>capybara());$('startBtn').addEventListener('click',start);
-  $('resetBtn').addEventListener('click',()=>{running=false;finished=false;counting=false;if(countdownTimer)clearInterval(countdownTimer);countdownTimer=null;$('countdown').hidden=true;cancelAnimationFrame(raf);racers=[];selected=null;elapsed=0;nextId=1;$('raceClock').textContent='00:00';update()});
+  $('likeBtn').addEventListener('click',()=>like());$('roseBtn').addEventListener('click',()=>rose());$('capybaraBtn').addEventListener('click',()=>capybara());$('startBtn').addEventListener('click',openRegistration);
+  $('resetBtn').addEventListener('click',()=>{running=false;finished=false;counting=false;registering=false;clearInterval(countdownTimer);clearInterval(registrationTimer);countdownTimer=registrationTimer=null;$('countdown').hidden=true;cancelAnimationFrame(raf);racers=[];selected=null;elapsed=0;nextId=1;registrationEnds=0;$('raceClock').textContent='00:00';update()});
   $('leaderboardRows').addEventListener('click',e=>{const row=e.target.closest('.rank-row');if(!row)return;const name=row.querySelector('.rank-name')?.textContent.replace(' ◀','');selected=racers.find(r=>r.name===name)||selected;update()});
-  window.CapybaraRaceEvents={like:username=>like(username),rose:(username,count=1)=>rose(username,count),gift:(username,giftName)=>/capybara|capibara/i.test(giftName||'')?capybara(username):rose(username,1),capybara:username=>capybara(username),join:username=>{if(findOrAdd(username))update()}};
+  window.CapybaraRaceEvents={
+    like:username=>like(username),
+    rose:(username,count=1)=>rose(username,count),
+    gift:(username,giftName)=>/capybara|capibara/i.test(giftName||'')?capybara(username):rose(username,1),
+    capybara:username=>capybara(username),
+    join:username=>{if(registering||running){const r=findOrAdd(username);if(r)update()}}
+  };
   function idleFrame(){scene.render();if(!running)raf=requestAnimationFrame(idleFrame)}
   update();raf=requestAnimationFrame(idleFrame);window.addEventListener('beforeunload',()=>scene.dispose());
 })();
