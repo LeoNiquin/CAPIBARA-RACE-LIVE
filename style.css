@@ -22,3 +22,23 @@
 @keyframes fanWave{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
 @keyframes chantPulse{from{opacity:.75;scale:.98}to{opacity:1;scale:1.04}}
 @media(max-width:720px){.crowd-strip{gap:7px;padding:6px 9px;font-size:9px}.crowd-fans{font-size:14px}}
+
+
+/* Arena temática: desafío Luz Roja / Luz Verde */
+:root{--lime:#f5d6df;--mint:#ff9db7;--ink:#100c12;--panel:#21151d}
+body{background:radial-gradient(ellipse at 50% -18%,#65283d 0,#21131d 43%,#09090d 100%)}
+.race-panel,.leaderboard,.control-panel{background:linear-gradient(145deg,#301b29,#171019);border-color:#754052}
+.brand strong i,.eyebrow{color:#ff9db7}.live{background:#24131d;border-color:#794458}.live span{background:#ff5578;box-shadow:0 0 12px #ff5578}
+.race-status{color:#ffd4df;border-color:#9a536b}.hero h1 em{color:#ff789a}.hero p{color:#e0c5cf}
+.signal-banner{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px auto 4px;padding:9px 15px;width:max-content;max-width:100%;border:1px solid #4fbd78;border-radius:10px;background:linear-gradient(90deg,#123d2b,#174c32);color:#eaffef;box-shadow:0 0 22px #24c66b33;font:900 13px 'Barlow Condensed';letter-spacing:1.3px}
+.signal-banner[data-signal="red"]{background:linear-gradient(90deg,#501326,#8f1737);border-color:#ff5b7f;color:#fff0f3;box-shadow:0 0 25px #ff315b66;animation:redAlert .65s ease-in-out infinite alternate}
+.signal-light{width:12px;height:12px;border-radius:50%;background:#65ff9a;box-shadow:0 0 14px #65ff9a}
+.signal-banner[data-signal="red"] .signal-light{background:#ff315b;box-shadow:0 0 15px #ff315b}
+.signal-banner small{font:800 9px 'DM Sans';letter-spacing:.8px;color:#ffe0e9}
+@keyframes redAlert{to{filter:brightness(1.25)}}
+.live-cta{background:linear-gradient(100deg,#281321ee,#5a2339ee);border-color:#ff9db7;box-shadow:0 0 22px #ff5c8c44,0 7px 22px #0008}
+.live-cta strong{color:#ffd8e3}.cta-pulse{background:#ff789a;box-shadow:0 0 0 0 #ff789a88}
+.crowd-strip{border-color:#a74e6c;background:linear-gradient(90deg,#21111bee,#54243bee,#21111bee)}
+.crowd-label{color:#ffb4c8}.crowd-strip strong{color:#ffe08a}
+.add-row button,.start{background:#ffb4c8;color:#35121f}.rank-num,.section-head>span,.race-head h2 span{color:#ffb4c8}
+@media(max-width:720px){.signal-banner{gap:6px;padding:8px 10px;font-size:11px}.signal-banner small{font-size:8px}}
