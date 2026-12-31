@@ -36,13 +36,14 @@ import { createRaceScene } from './scene3d.js';
   }
   function renderBoard(){const sorted=[...racers].sort((a,b)=>b.progress-a.progress);$('leaderboardRows').innerHTML=sorted.length?sorted.map((r,i)=>'<div class="rank-row"><span class="rank-num">#'+(i+1)+'</span><span class="rank-name">'+escapeHtml(r.name)+(r===selected?' ◀':'')+'</span><span class="rank-progress">'+r.progress.toFixed(1)+' m · 🌹 '+r.roses+' · ♥ '+r.likes+'</span></div>').join(''):'<div class="empty">Todavía no hay corredores en pista.</div>'}
   function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-  function like(username){
+  function like(username,count=1){
     if(finished)return;
     if(registering||counting||running){
       const existed=username?find(username):selected;
       const r=username?findOrAdd(username):selected;if(!r)return;
       if(username&&!existed){speak(r.name+' se une a la carrera desde la salida.');}
-      r.likes++;sound('like');update();return;
+      const amount=Math.max(1,Math.min(10000,Math.floor(Number(count)||1)));
+      r.likes+=amount;sound('like');update();return;
     }
   }
   function rose(username,count=1){if(!running)return;const r=username?find(username):selected;if(!r)return;const n=Math.max(1,Math.min(10000,Math.floor(Number(count)||1)));r.roses+=n;r.progress=clamp(r.progress+n*.7,0,100);sound('rose');update();checkWinner(r)}
@@ -58,9 +59,9 @@ import { createRaceScene } from './scene3d.js';
   $('resetBtn').addEventListener('click',()=>{running=false;finished=false;counting=false;registering=false;clearInterval(countdownTimer);clearInterval(registrationTimer);countdownTimer=registrationTimer=null;$('countdown').hidden=true;cancelAnimationFrame(raf);racers=[];selected=null;elapsed=0;nextId=1;registrationEnds=0;$('raceClock').textContent='00:00';update()});
   $('leaderboardRows').addEventListener('click',e=>{const row=e.target.closest('.rank-row');if(!row)return;const name=row.querySelector('.rank-name')?.textContent.replace(' ◀','');selected=racers.find(r=>r.name===name)||selected;update()});
   window.CapybaraRaceEvents={
-    like:username=>like(username),
+    like:(username,count=1)=>like(username,count),
     rose:(username,count=1)=>rose(username,count),
-    gift:(username,giftName)=>/capybara|capibara/i.test(giftName||'')?capybara(username):rose(username,1),
+    gift:(username,giftName,count=1)=>{rose(username,count);if(/capybara|capibara/i.test(giftName||''))capybara(username)},
     capybara:username=>capybara(username),
     join:username=>{if(registering||counting||running){const r=findOrAdd(username);if(r)update()}}
   };
@@ -71,7 +72,7 @@ import { createRaceScene } from './scene3d.js';
     const connect=()=>{
       try{socket=new WebSocket(url)}catch{setStatus('TIKTOK DESCONECTADO');return}
       socket.addEventListener('open',()=>setStatus('PUENTE LOCAL CONECTADO',true));
-      socket.addEventListener('message',event=>{try{const data=JSON.parse(event.data);if(data.type==='status'){setStatus(data.label||'CONECTADO',!!data.connected);return}if(data.type==='like')like(data.username);if(data.type==='gift'){rose(data.username,data.count||1);if(/capybara|capibara/i.test(data.giftName||''))capybara(data.username)}}catch(error){console.warn('Evento TikTok inválido:',error)}});
+      socket.addEventListener('message',event=>{try{const data=JSON.parse(event.data);if(data.type==='status'){setStatus(data.label||'CONECTADO',!!data.connected);return}if(data.type==='like')like(data.username,data.count||1);if(data.type==='gift'){rose(data.username,data.count||1);if(/capybara|capibara/i.test(data.giftName||''))capybara(data.username)}}catch(error){console.warn('Evento TikTok inválido:',error)}});
       socket.addEventListener('close',()=>{setStatus('TIKTOK DESCONECTADO');setTimeout(connect,3000)});
       socket.addEventListener('error',()=>{setStatus('TIKTOK DESCONECTADO');socket.close()});
     };connect();
