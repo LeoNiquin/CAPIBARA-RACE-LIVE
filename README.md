@@ -18,9 +18,9 @@ En Windows con Node.js 20 o superior:
 El instalador se genera en `dist/`. GitHub Actions genera también el instalador de Windows como artefacto.
 
 ## Eventos
-- Likes: crean un solo corredor por espectador; los likes no aceleran.
-- Todos los regalos avanzan al capibara de quien los envía.
-- El regalo de capibara activa turbo temporal.
+- Likes: crean un solo corredor por espectador y hacen avanzar su capibara durante la luz verde.
+- Las rosas también impulsan al corredor.
+- El regalo de capibara activa turbo: duplica el avance de los siguientes 8 likes.
 - Los regalos en cadena se cuentan al finalizar la cadena.
 - La conexión intenta recuperarse automáticamente si se interrumpe.
 
