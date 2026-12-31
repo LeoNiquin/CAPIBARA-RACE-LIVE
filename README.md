@@ -26,3 +26,13 @@ El instalador se genera en `dist/`. GitHub Actions genera también el instalador
 
 ## Aviso
 La conexión usa `tiktok-live-connector`, un conector comunitario no oficial que depende del servicio interno Webcast de TikTok. No es una API oficial y puede dejar de funcionar si TikTok cambia su protocolo. Solo se conecta cuando la cuenta está transmitiendo en un LIVE público. La app no solicita contraseña ni códigos de TikTok.
+
+
+## Créditos de audio real del público
+
+Se incorporaron grabaciones reales para el ambiente y las reacciones del público:
+- **Festival Concert People Crowd** — Stephan, dominio público (PDSounds/Wikimedia Commons): https://commons.wikimedia.org/wiki/File:Festival_concert_people_crowd.ogg
+- **Ohhh Ahhh!** — starlite, dominio público (PDSounds/Wikimedia Commons): https://commons.wikimedia.org/wiki/File:Ohhh_ahhh.ogg
+- **Applause II** — Thore, dominio público (PDSounds/Wikimedia Commons): https://commons.wikimedia.org/wiki/File:Applause_ii.ogg
+
+Las grabaciones se reproducen desde Wikimedia Commons; se necesita conexión a internet y tocar o hacer clic una vez en el juego para habilitar el audio del navegador.
