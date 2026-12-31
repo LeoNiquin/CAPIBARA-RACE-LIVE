@@ -36,3 +36,8 @@ Se incorporaron grabaciones reales para el ambiente y las reacciones del públic
 - **Applause II** — Thore, dominio público (PDSounds/Wikimedia Commons): https://commons.wikimedia.org/wiki/File:Applause_ii.ogg
 
 Las grabaciones se reproducen desde Wikimedia Commons; se necesita conexión a internet y tocar o hacer clic una vez en el juego para habilitar el audio del navegador.
+
+
+## Efectos de sonido adicionales
+
+Se conectaron efectos de sonido y música desde el repositorio público [showman-sharma/red-light-green-light](https://github.com/showman-sharma/red-light-green-light), carpeta `sounds/`: `RLGLsong.mp3`, `gunShot.mp3`, `kill.mp3`, `squidSong.mp3`, `squidWin.mp3` y `win.mp3`. Se reproducen desde las URL públicas de ese repositorio; el juego requiere internet para cargarlos. **Aviso:** el repositorio declara licencia MIT para el proyecto, pero no especifica por separado la licencia o titularidad de los archivos de audio. Su uso queda bajo responsabilidad de quien publica/transmite el juego.
