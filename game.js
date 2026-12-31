@@ -16,7 +16,7 @@ import { createRaceScene } from './scene3d.js?v=squid-doll-1';
   Object.values(seriesAudio).forEach(a=>{a.preload='auto';a.volume=.72});
   seriesAudio.music.loop=true;seriesAudio.music.volume=.20;
   function playSeriesSound(kind){
-    const key=kind==='red'?'shot':kind==='doll'||kind==='green'||kind==='start'?'doll':kind==='eliminated'?'eliminated':kind==='win'?'victory':null;
+    const key=kind==='red'?'shot':kind==='doll'?'doll':kind==='eliminated'?'eliminated':kind==='win'?'victory':null;
     const a=key?seriesAudio[key]:null;if(!a)return;
     try{a.pause();a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch{}
   }
