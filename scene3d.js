@@ -44,6 +44,93 @@ export function createRaceScene(host) {
     const tile = new THREE.Mesh(new THREE.BoxGeometry(.34,.05,.34), mat((Math.round(z/.65)+x)%2?0xf2f0df:0x25352a));
     tile.position.set((x-.5)*.35,0,z); finishLine.add(tile);
   }
+
+  // Superficie de carrera, carriles definidos y bordes de estadio.
+  const trackSurface=new THREE.Mesh(new THREE.BoxGeometry(19.1,.16,12.25),mat(0x38583b,.96));
+  trackSurface.position.set(0,-.13,-1);trackSurface.receiveShadow=true;track.add(trackSurface);
+  const laneLineMat=new THREE.MeshStandardMaterial({color:0xd9e6bb,roughness:.7,transparent:true,opacity:.72});
+  for(let z=-6;z<=6.01;z+=2.4){
+    const line=new THREE.Mesh(new THREE.BoxGeometry(18.8,.025,.045),laneLineMat);
+    line.position.set(0,-.035,z-1);track.add(line);
+  }
+  const curbMat=mat(0xe2d6a8,.8),darkCurbMat=mat(0x31543a,.85);
+  for(const side of [-1,1]){
+    const curb=new THREE.Mesh(new THREE.BoxGeometry(19.35,.2,.34),curbMat);
+    curb.position.set(0,-.015,-1+side*6.12);curb.castShadow=true;track.add(curb);
+    for(let x=-9.2;x<9.3;x+=.9){
+      const stripe=new THREE.Mesh(new THREE.BoxGeometry(.43,.025,.36),mat(Math.round((x+9.2)/.9)%2?0xd94d3d:0xf2e8c9));
+      stripe.position.set(x,.095,-1+side*6.12);track.add(stripe);
+    }
+    const rail=new THREE.Mesh(new THREE.BoxGeometry(19.4,.16,.13),darkCurbMat);
+    rail.position.set(0,.52,-1+side*7.15);rail.castShadow=true;track.add(rail);
+    for(let x=-9;x<=9;x+=3){
+      const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.85,8),curbMat);
+      post.position.set(x,.3,-1+side*7.15);post.castShadow=true;track.add(post);
+    }
+  }
+  // Pórticos de salida y meta para que el recorrido tenga escala de competición.
+  const gateParts=new THREE.Group();scene.add(gateParts);
+  const gateWood=mat(0x69432b,.72),gateGold=mat(0xc7f36b,.48),gateDark=mat(0x172b1e,.75);
+  for(const x of [startX,finishX]){
+    const gate=new THREE.Group();gate.position.set(x,0,-1);gateParts.add(gate);
+    for(const z of [-6.65,4.65]){
+      const pillar=new THREE.Mesh(new THREE.BoxGeometry(.3,3.45,.3),gateWood);
+      pillar.position.set(0,1.72,z);pillar.castShadow=true;gate.add(pillar);
+      const cap=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),gateGold);
+      cap.position.set(0,3.5,z);gate.add(cap);
+    }
+    const beam=new THREE.Mesh(new THREE.BoxGeometry(.38,.38,11.6),gateGold);
+    beam.position.set(0,3.45,-1);beam.castShadow=true;gate.add(beam);
+    const sign=new THREE.Mesh(new THREE.BoxGeometry(.18,.82,4.4),gateDark);
+    sign.position.set(0,2.82,-1);gate.add(sign);
+    const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;
+    const ctx=signCanvas.getContext('2d');ctx.fillStyle='#172b1e';ctx.fillRect(0,0,512,128);
+    ctx.fillStyle='#d9ff83';ctx.font='bold 68px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(x===startX?'SALIDA':'META',256,66);
+    const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
+    const signFace=new THREE.Mesh(new THREE.PlaneGeometry(4.25,.78),new THREE.MeshBasicMaterial({map:signTexture,side:THREE.DoubleSide}));
+    signFace.position.set(.205,2.82,-1);signFace.rotation.y=Math.PI/2;gate.add(signFace);
+  }
+  // Gradas laterales con público de colores, a escala reducida para móvil.
+  const crowdStand=new THREE.Group();scene.add(crowdStand);
+  const crowdColors=[0xf4cf72,0xe36d55,0x79b7a0,0xe9e7d2,0x8b9fe0,0xf09ac0,0x9acb65];
+  const crowdCount=mobileMode?42:78;
+  for(const side of [-1,1]){
+    const standBase=new THREE.Mesh(new THREE.BoxGeometry(18.8,.55,1.45),mat(0x263d2d,.9));
+    standBase.position.set(0,.18,-1+side*8.25);crowdStand.add(standBase);
+    for(let n=0;n<crowdCount/2;n++){
+      const x=-8.7+(n%39)*.45;
+      const row=Math.floor(n/39),z=-1+side*(7.75+row*.62);
+      const color=crowdColors[(n*3+(side>0?2:0))%crowdColors.length];
+      const body=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.22,3,6),mat(color,.85));
+      body.position.set(x,.72+row*.13,z);body.castShadow=true;crowdStand.add(body);
+      const head=new THREE.Mesh(new THREE.SphereGeometry(.115,8,7),mat(0xc58c62,.9));
+      head.position.set(x,.99+row*.13,z);crowdStand.add(head);
+      const arm=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.38,6),mat(color,.8));
+      arm.position.set(x+.13,1.12+row*.13,z);arm.rotation.z=-.55;crowdStand.add(arm);
+    }
+    const banner=new THREE.Mesh(new THREE.BoxGeometry(4.1,.9,.08),mat(side>0?0xc7f36b:0xf0b65d,.75));
+    banner.position.set(side>0?-5.7:5.7,1.75,-1+side*7.5);crowdStand.add(banner);
+  }
+  // Banderines, focos y vegetación decorativa alrededor de la pista.
+  const animatedFlags=[];
+  const flagColors=[0xc7f36b,0xffd166,0xff8066,0x8dd6b5];
+  for(let i=0;i<14;i++){
+    const x=-8.7+i*1.34,side=i%2?1:-1,z=-1+side*7.65;
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,1.75,6),mat(0xe4dfc5,.7));
+    pole.position.set(x,.88,z);crowdStand.add(pole);
+    const flag=new THREE.Mesh(new THREE.PlaneGeometry(.65,.38),new THREE.MeshStandardMaterial({color:flagColors[i%flagColors.length],side:THREE.DoubleSide,roughness:.75}));
+    flag.position.set(x+.28,1.48,z);flag.rotation.y=side*.22;crowdStand.add(flag);animatedFlags.push({mesh:flag,phase:i*.72});
+  }
+  const lamps=new THREE.Group();scene.add(lamps);
+  for(const side of [-1,1])for(let x=-7.5;x<=7.6;x+=5){
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.09,3.4,8),mat(0x53644b));
+    pole.position.set(x,1.7,-1+side*9.4);lamps.add(pole);
+    const head=new THREE.Mesh(new THREE.BoxGeometry(.7,.18,.38),mat(0xe6f2bf,.4));
+    head.position.set(x,3.42,-1+side*9.4);lamps.add(head);
+    const glow=new THREE.PointLight(0xcaff9b,.65,7);glow.position.set(x,3.2,-1+side*9.4);lamps.add(glow);
+  }
+
   // Obstáculos grandes y claramente visibles: barro y troncos atravesando la pista.
   const obstacleGroup = new THREE.Group(); scene.add(obstacleGroup);
   const mudMat = mat(0x382316,.98), mudEdgeMat = mat(0x9a6738,.9);
@@ -196,6 +283,6 @@ export function createRaceScene(host) {
   function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   const observer = new ResizeObserver(resize); observer.observe(host); resize();
   const clock = new THREE.Clock();
-  function render(){const t=clock.getElapsedTime();for(const [id,obj] of racers){obj.body.position.y=.68+Math.sin(t*9+obj.phase)*.025;obj.body.rotation.z=Math.sin(t*4+obj.phase)*.025;obj.legs.forEach((leg,i)=>{leg.rotation.z=Math.sin(t*13+obj.phase+(i%2)*Math.PI)*.48;});}renderer.render(scene,camera);}
+  function render(){const t=clock.getElapsedTime();animatedFlags.forEach(f=>{f.mesh.rotation.y=Math.sin(t*2.2+f.phase)*.32;f.mesh.rotation.z=Math.sin(t*3+f.phase)*.08;});lamps.children.forEach((o,i)=>{if(o.isPointLight)o.intensity=.45+Math.sin(t*2+i)*.16;});for(const [id,obj] of racers){obj.body.position.y=.68+Math.sin(t*9+obj.phase)*.025;obj.body.rotation.z=Math.sin(t*4+obj.phase)*.025;obj.legs.forEach((leg,i)=>{leg.rotation.z=Math.sin(t*13+obj.phase+(i%2)*Math.PI)*.48;});}renderer.render(scene,camera);}
   return { sync, render, dispose(){observer.disconnect();renderer.dispose();host.replaceChildren();} };
 }
