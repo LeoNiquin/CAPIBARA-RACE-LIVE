@@ -76,6 +76,6 @@ async function connectTikTok(){
   try{await current.disconnect()}catch{}
  }
 }
-server.listen(PORT,'127.0.0.1',()=>console.log(`CAPIBARA RACE LIVE listo en http://127.0.0.1:${PORT}`));
+server.listen(PORT,'127.0.0.1',()=>{console.log(`CAPIBARA RACE LIVE listo en http://127.0.0.1:${PORT}`);connectTikTok()});
 
 process.on('SIGINT',async()=>{stopping=true;clearTimeout(retryTimer);retryTimer=null;try{await connection?.disconnect()}catch{}wss.close(()=>server.close(()=>process.exit(0)))});
