@@ -42,3 +42,6 @@ body{background:radial-gradient(ellipse at 50% -18%,#65283d 0,#21131d 43%,#09090
 .crowd-label{color:#ffb4c8}.crowd-strip strong{color:#ffe08a}
 .add-row button,.start{background:#ffb4c8;color:#35121f}.rank-num,.section-head>span,.race-head h2 span{color:#ffb4c8}
 @media(max-width:720px){.signal-banner{gap:6px;padding:8px 10px;font-size:11px}.signal-banner small{font-size:8px}}
+
+/* Estado de eliminación */
+.rank-name.eliminated-name{color:#ff8299;text-decoration:line-through;text-decoration-thickness:2px}.rank-row:has(.eliminated-name){background:linear-gradient(90deg,#57162a55,#240e18aa);border:1px solid #9c294455}
