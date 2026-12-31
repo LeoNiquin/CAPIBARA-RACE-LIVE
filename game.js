@@ -3,8 +3,28 @@ import { createRaceScene } from './scene3d.js?v=squid-doll-1';
   const host=document.getElementById('race3d'),scene=createRaceScene(host),$=id=>document.getElementById(id);
   let racers=[],running=false,finished=false,counting=false,registering=false,countdownTimer=null,registrationTimer=null,last=0,elapsed=0,raf=0,selected=null,nextId=1,audio=null,registrationEnds=0,signalGreen=true,signalChangeAt=0,signalCycle=0,timeLeft=60;
   const colors=['#d99a61','#b9a078','#e0b77a','#a97850','#c68c64','#d7c18f','#8f765c','#e2a46f','#bd8054','#d0a36d'];
+  // Efectos de Squid Game obtenidos del repositorio público showman-sharma/red-light-green-light.
+  // La licencia MIT del repositorio no especifica por separado los derechos de estos audios.
+  const seriesAudio={
+    music:new Audio('https://raw.githubusercontent.com/showman-sharma/red-light-green-light/main/sounds/squidSong.mp3'),
+    doll:new Audio('https://raw.githubusercontent.com/showman-sharma/red-light-green-light/main/sounds/RLGLsong.mp3'),
+    shot:new Audio('https://raw.githubusercontent.com/showman-sharma/red-light-green-light/main/sounds/gunShot.mp3'),
+    eliminated:new Audio('https://raw.githubusercontent.com/showman-sharma/red-light-green-light/main/sounds/kill.mp3'),
+    victory:new Audio('https://raw.githubusercontent.com/showman-sharma/red-light-green-light/main/sounds/squidWin.mp3'),
+    final:new Audio('https://raw.githubusercontent.com/showman-sharma/red-light-green-light/main/sounds/win.mp3')
+  };
+  Object.values(seriesAudio).forEach(a=>{a.preload='auto';a.volume=.72});
+  seriesAudio.music.loop=true;seriesAudio.music.volume=.20;
+  function playSeriesSound(kind){
+    const key=kind==='red'?'shot':kind==='doll'||kind==='green'||kind==='start'?'doll':kind==='eliminated'?'eliminated':kind==='win'?'victory':null;
+    const a=key?seriesAudio[key]:null;if(!a)return;
+    try{a.pause();a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch{}
+  }
+  function startSeriesMusic(){try{const p=seriesAudio.music.play();if(p&&p.catch)p.catch(()=>{});}catch{}}
+  function stopSeriesMusic(){try{seriesAudio.music.pause();seriesAudio.music.currentTime=0;}catch{}}
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   function sound(kind){
+    playSeriesSound(kind);
     try{
       const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
       if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();
@@ -103,7 +123,7 @@ import { createRaceScene } from './scene3d.js?v=squid-doll-1';
   }
   function find(name){name=(name||'').trim().replace(/^@/,'').slice(0,18);if(!name)return null;return racers.find(x=>x.name.toLowerCase()===name.toLowerCase())||null}
   function findOrAdd(name){name=(name||'').trim().replace(/^@/,'').slice(0,18);if(!name)return null;let r=find(name);if(!r){r={id:nextId++,name:name,progress:0,boost:0,slow:0,obstacleIndex:0,likes:0,gifts:0,roses:0,color:colors[(nextId-2)%colors.length],gender:detectGender(name),finished:false,eliminated:false,phase:Math.random()*6.28};racers.push(r);}selected=r;return r;}
-  function eliminate(r){if(!r||r.eliminated||r.finished)return;r.eliminated=true;r.boost=0;sound('eliminated');crowdCheer('big');showToast('☠️ '+r.name+' ¡ELIMINADO!',true);speak('¡Eliminado! '+r.name+' se movió durante la luz roja.');update();if(racers.every(x=>x.eliminated||x.finished)){running=false;finished=true;$('raceStatus').textContent='TODOS ELIMINADOS';$('raceHint').textContent='No quedan participantes en juego.';showToast('☠️ ¡TODOS ELIMINADOS!',true);}}
+  function eliminate(r){if(!r||r.eliminated||r.finished)return;r.eliminated=true;r.boost=0;sound('eliminated');crowdCheer('big');showToast('☠️ '+r.name+' ¡ELIMINADO!',true);speak('¡Eliminado! '+r.name+' se movió durante la luz roja.');update();if(racers.every(x=>x.eliminated||x.finished)){stopSeriesMusic();running=false;finished=true;$('raceStatus').textContent='TODOS ELIMINADOS';$('raceHint').textContent='No quedan participantes en juego.';showToast('☠️ ¡TODOS ELIMINADOS!',true);}}
   
   function add(name){if(!registering&&!running&&!counting)return;const r=findOrAdd(name);if(r)update()}
   function update(){
@@ -142,14 +162,14 @@ import { createRaceScene } from './scene3d.js?v=squid-doll-1';
   }
   function rose(username,count=1){if(!running)return;const r=username?find(username):selected;if(!r||r.eliminated)return;if(!signalGreen){eliminate(r);return}const n=Math.max(1,Math.min(10000,Math.floor(Number(count)||1)));r.roses+=n;r.progress=clamp(r.progress+n*.7,0,100);sound('rose');crowdCheer('medium');showToast('🌹 ¡'+r.name+' AVANZA!');speakAction(n>1?'¡'+r.name+' envió '+n+' rosas! Su capibara avanza.':'¡Rosa recibida! '+r.name+' hace avanzar a su capibara.');update();checkWinner(r)}
   function capybara(username){if(!running)return;const r=username?find(username):selected;if(!r||r.eliminated)return;if(!signalGreen){eliminate(r);return}r.gifts++;r.boost=Math.min(24,r.boost+8);sound('capybara');crowdCheer('big');showToast('🐹 TURBO PARA '+r.name+' ¡ACELERA!',true);speakAction('¡Regalo de capibara! '+r.name+' activa el turbo y acelera.');update()}
-  function checkWinner(r){if(r.progress>=100&&!r.finished&&!r.eliminated){r.finished=true;sound('win');crowdCheer('big');showToast('🏁 ¡'+r.name+' LLEGÓ A LA META Y ESTÁ SALVADO!',true);speak('¡'+r.name+' llegó a la meta y está a salvo! La carrera continúa.');update();if(racers.every(x=>x.finished||x.eliminated)){running=false;finished=true;$('raceStatus').textContent='🏁 TODOS RESUELTOS';$('raceHint').textContent='Los que llegaron a la meta están salvados.';update()}}}
+  function checkWinner(r){if(r.progress>=100&&!r.finished&&!r.eliminated){r.finished=true;sound('win');crowdCheer('big');showToast('🏁 ¡'+r.name+' LLEGÓ A LA META Y ESTÁ SALVADO!',true);speak('¡'+r.name+' llegó a la meta y está a salvo! La carrera continúa.');update();if(racers.every(x=>x.finished||x.eliminated)){stopSeriesMusic();running=false;finished=true;$('raceStatus').textContent='🏁 TODOS RESUELTOS';$('raceHint').textContent='Los que llegaron a la meta están salvados.';update()}}}
   function openRegistration(){if(registering||counting||running)return;if(finished){racers=[];selected=null;nextId=1;elapsed=0;timeLeft=60;finished=false;$('raceClock').textContent='00:00'}registering=true;registrationEnds=Date.now()+30000;$('raceStatus').textContent='INSCRIPCIONES ABIERTAS';showToast('📣 ¡INSCRIPCIONES ABIERTAS! ENTRA A LA CARRERA',true);speak('¡Inscripciones abiertas! Tienen treinta segundos para entrar. Escribe tu nombre o envía un like para que aparezca tu capibara. Durante la carrera, cada like la hace avanzar; si dejas de enviar likes, se detiene. Los regalos también ayudan y la capibara activa turbo. ¡Participa!');sound('start');crowdCheer('medium');update();clearInterval(registrationTimer);registrationTimer=setInterval(()=>{const left=Math.max(0,Math.ceil((registrationEnds-Date.now())/1000));$('raceHint').textContent='Inscripciones: '+left+' segundos';if(left<=0){clearInterval(registrationTimer);registrationTimer=null;registering=false;beginCountdown()}},200); }
   function beginCountdown(){if(!racers.length){$('raceStatus').textContent='SIN CORREDORES';$('raceHint').textContent='Reinicia para abrir otra inscripción';update();return}if(running||counting||finished)return;counting=true;let n=3;const overlay=$('countdown');overlay.hidden=false;overlay.textContent=String(n);$('raceStatus').textContent='PREPÁRATE';$('raceHint').textContent='La carrera comienza en…';speak('La carrera comienza en tres. Recuerda: cada like hace avanzar a tu capibara. Si dejas de enviar likes, se detiene. ¡Con turbo avanza el doble!');sound('start');crowdCheer('medium');update();countdownTimer=setInterval(()=>{n--;if(n>0){overlay.textContent=String(n);speak(String(n));sound('countdown')}else if(n===0){overlay.textContent='¡YA!';sound('start');crowdCheer('big');showToast('🏁 ¡COMIENZA LA CARRERA! TIENEN 60 SEGUNDOS',true);speak('¡Ya! ¡Comienza la carrera! Tienen un minuto para llegar a la meta. ¡Envía likes para avanzar! Si dejas de enviar likes, tu capibara se detiene. ¡Usa regalos para activar turbo!');sound('start')}else{clearInterval(countdownTimer);countdownTimer=null;overlay.hidden=true;counting=false;startNow()}},1000)}
   function paintSignal(){const banner=$('signalBanner'),label=$('signalText');if(!banner||!label)return;banner.dataset.signal=signalGreen?'green':'red';label.textContent=signalGreen?'🟢 LUZ VERDE · ¡AVANCEN!':'🔴 LUZ ROJA · ¡QUIETOS!'}
-  function startNow(){timeLeft=60;$('raceClock').textContent='01:00';running=true;signalGreen=true;signalCycle=0;signalChangeAt=Date.now()+10000;paintSignal();sound('green');startCrowdAmbience();last=0;update();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+  function startNow(){startSeriesMusic();timeLeft=60;$('raceClock').textContent='01:00';running=true;signalGreen=true;signalCycle=0;signalChangeAt=Date.now()+10000;paintSignal();sound('green');startCrowdAmbience();last=0;update();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
   function tick(t){if(!running)return;if(!last)last=t;const dt=Math.min((t-last)/1000,.05);last=t;timeLeft=Math.max(0,timeLeft-dt);$('raceClock').textContent=fmt(timeLeft);if(timeLeft<=0){finishByTime();return}if(Date.now()>=signalChangeAt){signalGreen=!signalGreen;if(signalGreen){signalCycle++;const greenSeconds=Math.max(3,10-signalCycle*1.5);signalChangeAt=Date.now()+greenSeconds*1000;}else{const redSeconds=Math.max(1,3-signalCycle*.35);signalChangeAt=Date.now()+redSeconds*1000;}paintSignal();if(!signalGreen){sound('red');sound('doll');showToast('🔴 ¡LUZ ROJA! ¡NO SE MUEVAN!',true);speak('Jugaremos. ¡Luz roja! ¡Quietos! La muñeca está mirando.');}else{sound('green');showToast('🟢 ¡LUZ VERDE! ¡AVANCEN!',true);speak('¡Luz verde! ¡Muévete, muévete! ¡Corre hacia la meta!');crowdCheer('medium');}}if(!signalGreen){scene.sync(racers,selected?.id);scene.render(signalGreen);raf=requestAnimationFrame(tick);return}renderBoard();scene.sync(racers,selected?.id);scene.render(signalGreen);raf=requestAnimationFrame(tick)}
   function finishByTime(){
-    if(!running)return;running=false;finished=true;timeLeft=0;$('raceClock').textContent='00:00';
+    if(!running)return;stopSeriesMusic();running=false;finished=true;timeLeft=0;$('raceClock').textContent='00:00';
     const doomed=racers.filter(r=>!r.finished&&!r.eliminated);
     doomed.forEach(r=>{r.eliminated=true;r.boost=0;});
     const safe=racers.filter(r=>r.finished);
@@ -161,7 +181,7 @@ import { createRaceScene } from './scene3d.js?v=squid-doll-1';
   function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')}
   $('addBtn').addEventListener('click',()=>{add($('racerName').value);$('racerName').value='';$('racerName').focus()});$('racerName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addBtn').click()});
   $('likeBtn').addEventListener('click',()=>like());$('roseBtn').addEventListener('click',()=>rose());$('capybaraBtn').addEventListener('click',()=>capybara());$('startBtn').addEventListener('click',openRegistration);
-  $('resetBtn').addEventListener('click',()=>{running=false;finished=false;counting=false;registering=false;signalGreen=true;signalCycle=0;paintSignal();clearInterval(countdownTimer);clearInterval(registrationTimer);countdownTimer=registrationTimer=null;$('countdown').hidden=true;cancelAnimationFrame(raf);racers=[];selected=null;elapsed=0;timeLeft=60;nextId=1;registrationEnds=0;$('raceClock').textContent='00:00';update()});
+  $('resetBtn').addEventListener('click',()=>{stopSeriesMusic();running=false;finished=false;counting=false;registering=false;signalGreen=true;signalCycle=0;paintSignal();clearInterval(countdownTimer);clearInterval(registrationTimer);countdownTimer=registrationTimer=null;$('countdown').hidden=true;cancelAnimationFrame(raf);racers=[];selected=null;elapsed=0;timeLeft=60;nextId=1;registrationEnds=0;$('raceClock').textContent='00:00';update()});
   $('leaderboardRows').addEventListener('click',e=>{const row=e.target.closest('.rank-row');if(!row)return;const name=row.querySelector('.rank-name')?.textContent.replace(' ◀','');selected=racers.find(r=>r.name===name)||selected;update()});
   window.CapybaraRaceEvents={
     like:(username,count=1)=>like(username,count),
@@ -182,5 +202,5 @@ import { createRaceScene } from './scene3d.js?v=squid-doll-1';
       socket.addEventListener('error',()=>{setStatus('TIKTOK DESCONECTADO');socket.close()});
     };connect();
   }
-  update();connectTikTokBridge();raf=requestAnimationFrame(idleFrame);window.addEventListener('beforeunload',()=>{stopCrowdAmbience();scene.dispose()});
+  update();connectTikTokBridge();raf=requestAnimationFrame(idleFrame);window.addEventListener('beforeunload',()=>{stopCrowdAmbience();stopSeriesMusic();scene.dispose()});
 })();
