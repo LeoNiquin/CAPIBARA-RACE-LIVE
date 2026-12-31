@@ -268,18 +268,19 @@ export function createRaceScene(host) {
     for(const [id,obj] of racers) if(!alive.has(id)){scene.remove(obj.root);racers.delete(id);}
     for(const r of list){
       let obj=racers.get(r.id); if(!obj){obj=makeCapy(r);racers.set(r.id,obj);obj.root.position.y=0;}
-      if(obj.nameTag.userData.label!==r.name){
+      const shownName=r.eliminated?'☠ ELIMINADO · '+r.name:r.name;
+      if(obj.nameTag.userData.label!==shownName){
         obj.root.remove(obj.nameTag); obj.nameTag.material.map.dispose(); obj.nameTag.material.dispose();
-        obj.nameTag=makeNameTag(r.name); obj.root.add(obj.nameTag);
+        obj.nameTag=makeNameTag(shownName); obj.root.add(obj.nameTag);
       }
       const laneGap= Math.max(.105, Math.min(1.9, 11.5/Math.max(3,list.length)));
       const z=(list.indexOf(r)-(list.length-1)/2)*laneGap-1;
       const x=startX+(finishX-startX)*r.progress/100;
-      obj.root.position.set(x,0,z); obj.root.rotation.y=0;
-      obj.root.scale.setScalar(list.length>40?.18:list.length>20?.25:list.length>10?.42:list.length>6?.65:.9);
+      obj.root.position.set(x,r.eliminated?-.34:0,z); obj.root.rotation.set(r.eliminated?-.12:0,0,r.eliminated?-1.22:0);
+      obj.root.scale.setScalar((list.length>40?.18:list.length>20?.25:list.length>10?.42:list.length>6?.65:.9)*(r.eliminated?.92:1));
       obj.boostGlow.position.set(-.2,1.6,0); obj.root.add(obj.boostGlow);
-      obj.boostGlow.intensity=r.boost>0?2.5:0;
-      obj.root.traverse(m=>{if(m.isMesh&&m.material&&m.material.emissive){m.material.emissive.setHex(r.id===selectedId?0x10200a:0x000000);}});
+      obj.boostGlow.intensity=!r.eliminated&&r.boost>0?2.5:0;
+      obj.root.traverse(m=>{if(m.isMesh&&m.material&&m.material.emissive){m.material.emissive.setHex(r.eliminated?0x260000:r.id===selectedId?0x10200a:0x000000);}});
     }
   }
   function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
