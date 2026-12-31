@@ -57,6 +57,18 @@ export function createRaceScene(host) {
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(1,20,14), material || mat(color));
     mesh.name=name; mesh.position.set(...pos); mesh.scale.set(...scale); mesh.castShadow=true; mesh.receiveShadow=true; parent.add(mesh); return mesh;
   };
+  function makeNameTag(name) {
+    const canvas=document.createElement('canvas'); canvas.width=512; canvas.height=128;
+    const c=canvas.getContext('2d');
+    c.fillStyle='rgba(8,24,15,.94)'; c.beginPath(); c.roundRect(12,12,488,104,28); c.fill();
+    c.strokeStyle='#c7f36b'; c.lineWidth=6; c.stroke();
+    c.font='bold 54px Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#f5ffe9';
+    c.fillText(name.length>22?name.slice(0,21)+'…':name,256,65,450);
+    const texture=new THREE.CanvasTexture(canvas); texture.colorSpace=THREE.SRGBColorSpace;
+    const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
+    sprite.scale.set(2.65,.66,1); sprite.position.set(.05,2.35,0); sprite.renderOrder=10;
+    sprite.userData.label=name; return sprite;
+  }
   function makeCapy(r) {
     const root = new THREE.Group(); scene.add(root);
     const fur = mat(r.color), dark = mat(0x68462e), inner = mat(0xd59a70), black = mat(0x17130f,.4);
@@ -75,15 +87,19 @@ export function createRaceScene(host) {
       const limb=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.46,10),dark);
       limb.position.y=-.18; limb.castShadow=true; leg.add(limb); legs.push(leg);
     }
-    const shadow=new THREE.Mesh(new THREE.CircleGeometry(.85,24),new THREE.MeshBasicMaterial({color:0x061009,transparent:true,opacity:.32}));
+    const nameTag=makeNameTag(r.name); root.add(nameTag);\n    const shadow=new THREE.Mesh(new THREE.CircleGeometry(.85,24),new THREE.MeshBasicMaterial({color:0x061009,transparent:true,opacity:.32}));
     shadow.rotation.x=-Math.PI/2; shadow.position.y=-.16; root.add(shadow);
-    return {root,body,legs,phase:r.phase||0,boostGlow:new THREE.PointLight(0xcaff68,0,4)};
+    return {root,body,legs,nameTag,phase:r.phase||0,boostGlow:new THREE.PointLight(0xcaff68,0,4)};
   }
   function sync(list, selectedId) {
     const alive=new Set(list.map(r=>r.id));
     for(const [id,obj] of racers) if(!alive.has(id)){scene.remove(obj.root);racers.delete(id);}
     for(const r of list){
       let obj=racers.get(r.id); if(!obj){obj=makeCapy(r);racers.set(r.id,obj);obj.root.position.y=0;}
+      if(obj.nameTag.userData.label!==r.name){
+        obj.root.remove(obj.nameTag); obj.nameTag.material.map.dispose(); obj.nameTag.material.dispose();
+        obj.nameTag=makeNameTag(r.name); obj.root.add(obj.nameTag);
+      }
       const laneGap= Math.min(1.9, 11.5/Math.max(3,list.length));
       const z=(list.indexOf(r)-(list.length-1)/2)*laneGap-1;
       const x=startX+(finishX-startX)*r.progress/100;
