@@ -44,27 +44,29 @@ export function createRaceScene(host) {
     const tile = new THREE.Mesh(new THREE.BoxGeometry(.34,.05,.34), mat((Math.round(z/.65)+x)%2?0xf2f0df:0x25352a));
     tile.position.set((x-.5)*.35,0,z); finishLine.add(tile);
   }
-  // Obstáculos visibles en cinco puntos del recorrido: barro y troncos.
+  // Obstáculos grandes y claramente visibles: barro y troncos atravesando la pista.
   const obstacleGroup = new THREE.Group(); scene.add(obstacleGroup);
-  const mudMat = mat(0x493321,.98), mudEdgeMat = mat(0x765036,.98), logMat = mat(0x704528,.96), logEndMat = mat(0xb07a49,.95);
+  const mudMat = mat(0x382316,.98), mudEdgeMat = mat(0x9a6738,.9);
+  const logMat = mat(0x75401f,.9), logEndMat = mat(0xd19a5d,.85);
+  const warningMat = mat(0xffc928,.72), postMat = mat(0xe56b24,.8);
   const obstacleMarks = [18,36,54,72,88];
   obstacleMarks.forEach((mark,index)=>{
     const x = startX + (finishX-startX)*mark/100;
-    // Manchas de barro repartidas por el ancho de la pista.
-    for(let lane=0;lane<5;lane++){
-      const z=-4.8+lane*2.4;
-      const patch=new THREE.Mesh(new THREE.CylinderGeometry(.72,.82,.055,16),mudMat);
-      patch.scale.set(1,.35,.72); patch.position.set(x,.015,z); patch.rotation.y=(index+lane)*.35; patch.receiveShadow=true; obstacleGroup.add(patch);
-      const rim=new THREE.Mesh(new THREE.TorusGeometry(.56,.045,6,14),mudEdgeMat);
-      rim.rotation.x=Math.PI/2; rim.position.set(x,.045,z); rim.scale.set(1,.72,1); obstacleGroup.add(rim);
-    }
-    // Troncos bajos colocados alternando carriles para que el recorrido se vea accidentado.
-    const zLog = index%2===0 ? -2.4 : 2.4;
-    const log=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,2.05,10),logMat);
-    log.rotation.x=Math.PI/2; log.position.set(x,.19,zLog); log.castShadow=true; obstacleGroup.add(log);
+    // Barro ancho bajo el tronco, con borde elevado para que destaque.
+    const mud = new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.3,.12,24),mudMat);
+    mud.rotation.x=0; mud.scale.set(1,1,.92); mud.position.set(x,.015,-1); mud.receiveShadow=true; obstacleGroup.add(mud);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(1.05,.09,8,24),mudEdgeMat);
+    rim.rotation.x=Math.PI/2; rim.position.set(x,.09,-1); rim.scale.set(1,.9,1); obstacleGroup.add(rim);
+    // Tronco grueso que cruza prácticamente todos los carriles.
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(.29,.34,10.5,16),logMat);
+    log.rotation.x=Math.PI/2; log.position.set(x,.42,-1); log.castShadow=true; log.receiveShadow=true; obstacleGroup.add(log);
     for(const side of [-1,1]){
-      const end=new THREE.Mesh(new THREE.CircleGeometry(.16,10),logEndMat);
-      end.position.set(x,.19,zLog+side*1.03); end.rotation.x=Math.PI/2; obstacleGroup.add(end);
+      const end = new THREE.Mesh(new THREE.CircleGeometry(.29,16),logEndMat);
+      end.position.set(x,.42,-1+side*5.26); end.rotation.x=Math.PI/2; obstacleGroup.add(end);
+      const post = new THREE.Mesh(new THREE.BoxGeometry(.22,1.05,.22),postMat);
+      post.position.set(x,.52,-1+side*5.45); post.castShadow=true; obstacleGroup.add(post);
+      const flag = new THREE.Mesh(new THREE.BoxGeometry(.12,.42,.72),warningMat);
+      flag.position.set(x,.95,-1+side*5.45); obstacleGroup.add(flag);
     }
   });
   const trees = new THREE.Group(); scene.add(trees);
